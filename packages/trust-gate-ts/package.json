@@ -1,0 +1,59 @@
+{
+  "name": "@tinspace/tinlab-trust-gate",
+  "version": "0.1.0",
+  "description": "Zero-dependency Ed25519 + RFC 8785 JCS attestation verifier and fail-closed Trust Gate for TinLab",
+  "license": "MIT",
+  "type": "module",
+  "homepage": "https://tinlab.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tinspace/tinlab-action.git",
+    "directory": "packages/trust-gate-ts"
+  },
+  "bugs": {
+    "url": "https://github.com/tinspace/tinlab-action/issues"
+  },
+  "keywords": [
+    "tinlab",
+    "trust-gate",
+    "ed25519",
+    "jws",
+    "jcs",
+    "rfc8785",
+    "x402",
+    "mcp",
+    "a2a",
+    "ai-agents"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./adapters": {
+      "types": "./dist/adapters/index.d.ts",
+      "import": "./dist/adapters/index.js",
+      "default": "./dist/adapters/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
+    "test": "vitest run tests"
+  }
+}

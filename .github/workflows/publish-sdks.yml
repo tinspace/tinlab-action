@@ -1,0 +1,278 @@
+name: Publish SDKs (npm & PyPI)
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+      - "sdk-v*.*.*"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Build, test, pack, and attest without publishing to npm/PyPI"
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  publish-npm:
+    name: Publish @tinspace/tinlab-trust-gate (npm)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Verify npm supports OIDC Trusted Publishing
+        run: |
+          NPM_VER=$(npm --version)
+          echo "Node $(node --version) | npm $NPM_VER"
+          node -e 'const [maj, min, pat] = process.argv[1].split(".").map(Number); if (maj < 11 || (maj === 11 && (min < 5 || (min === 5 && pat < 1)))) { console.error("npm >= 11.5.1 required for OIDC trusted publishing, got " + process.argv[1]); process.exit(1); }' "$NPM_VER"
+
+      - name: Install dev dependencies in packages/trust-gate-ts
+        working-directory: packages/trust-gate-ts
+        run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund typescript vitest
+
+      - name: Verify release tag matches package.json version
+        if: ${{ startsWith(github.ref, 'refs/tags/') }}
+        shell: bash
+        env:
+          GITHUB_REF_NAME_VAL: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          tag_ver="${GITHUB_REF_NAME_VAL#sdk-v}"
+          tag_ver="${tag_ver#v}"
+          pkg_ver="$(node -p "require('./packages/trust-gate-ts/package.json').version")"
+          if [ "$tag_ver" != "$pkg_ver" ]; then
+            echo "::error::Tag version '${tag_ver}' does not match packages/trust-gate-ts/package.json version '${pkg_ver}'." >&2
+            exit 1
+          fi
+
+      - name: Typecheck, test, build, and pack @tinspace/tinlab-trust-gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm --prefix packages/trust-gate-ts run typecheck
+          npm --prefix packages/trust-gate-ts test
+          npm --prefix packages/trust-gate-ts run build
+          mkdir -p dist-npm
+          npm pack ./packages/trust-gate-ts --pack-destination dist-npm
+          ls -la dist-npm
+
+      - name: Upload npm package artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-trust-gate-package
+          path: dist-npm/*.tgz
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Attest SLSA build provenance for npm tarball
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist-npm/*.tgz
+
+      - name: Publish @tinspace/tinlab-trust-gate to npm with OIDC provenance
+        if: ${{ github.event_name == 'push' || inputs.dry_run == false }}
+        shell: bash
+        working-directory: packages/trust-gate-ts
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$DRY_RUN" != "false" ]; then
+            echo "Dry-run enabled; skipping npm publish."
+            exit 0
+          fi
+          if [ -z "${NODE_AUTH_TOKEN:-}" ]; then
+            unset NODE_AUTH_TOKEN
+            echo "NPM_TOKEN unset; publishing via GitHub Actions OIDC Trusted Publishing."
+          else
+            echo "NPM_TOKEN set; publishing via bootstrap token."
+          fi
+          npm publish --provenance --access public
+
+  publish-pypi:
+    name: Publish tinlab-trust-gate (PyPI)
+    runs-on: ubuntu-latest
+    environment: pypi-trust-gate
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Run Python Trust Gate unit tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 --version
+          python3 -m unittest discover -s examples/trust-gate-py/tests -v
+
+      - name: Verify release tag matches pyproject.toml version
+        if: ${{ startsWith(github.ref, 'refs/tags/') }}
+        shell: bash
+        env:
+          GITHUB_REF_NAME_VAL: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, re, sys
+          raw_tag = os.environ["GITHUB_REF_NAME_VAL"]
+          tag_ver = raw_tag.removeprefix("sdk-v").removeprefix("v")
+          text = open("examples/trust-gate-py/pyproject.toml", "r", encoding="utf-8").read()
+          m = re.search(r'^version\s*=\s*"([^"]+)"', text, re.MULTILINE)
+          if not m:
+              sys.exit("Unable to parse version from pyproject.toml")
+          pkg_ver = m.group(1)
+          if tag_ver != pkg_ver:
+              sys.exit(f"Tag version '{tag_ver}' does not match pyproject.toml version '{pkg_ver}'")
+          PY
+
+      - name: Build sdist & wheel and validate with twine check
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv .venv-pypi
+          .venv-pypi/bin/python -m pip install --upgrade pip build twine
+          mkdir -p dist-pypi
+          (
+            cd examples/trust-gate-py
+            ../../.venv-pypi/bin/python -m build --outdir ../../dist-pypi
+          )
+          .venv-pypi/bin/twine check dist-pypi/*
+          ls -la dist-pypi
+
+      - name: Upload PyPI distribution artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pypi-trust-gate-package
+          path: dist-pypi/*
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Attest SLSA build provenance for PyPI distributions
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist-pypi/*
+
+      - name: Publish tinlab-trust-gate to PyPI via OIDC Trusted Publishing
+        if: ${{ github.event_name == 'push' || inputs.dry_run == false }}
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist-pypi
+          skip-existing: false
+
+  publish-pypi-tinlab:
+    name: Publish tinlab (PyPI)
+    needs: publish-pypi
+    runs-on: ubuntu-latest
+    environment: pypi-tinlab
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Run Python TinLab SDK unit tests
+        shell: bash
+        env:
+          PYTHONPATH: packages/tinlab-py:examples/trust-gate-py
+        run: |
+          set -euo pipefail
+          python3 --version
+          python3 -m unittest discover -s packages/tinlab-py/tests -v
+
+      - name: Verify release tag matches pyproject.toml and __init__.py versions
+        if: ${{ startsWith(github.ref, 'refs/tags/') }}
+        shell: bash
+        env:
+          GITHUB_REF_NAME_VAL: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, re, sys
+          raw_tag = os.environ["GITHUB_REF_NAME_VAL"]
+          tag_ver = raw_tag.removeprefix("sdk-v").removeprefix("v")
+          pyproject_text = open("packages/tinlab-py/pyproject.toml", "r", encoding="utf-8").read()
+          m_pkg = re.search(r'^version\s*=\s*"([^"]+)"', pyproject_text, re.MULTILINE)
+          if not m_pkg:
+              sys.exit("Unable to parse version from packages/tinlab-py/pyproject.toml")
+          pkg_ver = m_pkg.group(1)
+          if tag_ver != pkg_ver:
+              sys.exit(f"Tag version '{tag_ver}' does not match packages/tinlab-py/pyproject.toml version '{pkg_ver}'")
+          init_text = open("packages/tinlab-py/tinlab/__init__.py", "r", encoding="utf-8").read()
+          m_init = re.search(r'^__version__\s*=\s*"([^"]+)"', init_text, re.MULTILINE)
+          if not m_init:
+              sys.exit("Unable to parse __version__ from packages/tinlab-py/tinlab/__init__.py")
+          init_ver = m_init.group(1)
+          if tag_ver != init_ver:
+              sys.exit(f"Tag version '{tag_ver}' does not match packages/tinlab-py/tinlab/__init__.py __version__ '{init_ver}'")
+          PY
+
+      - name: Build sdist & wheel and validate with twine check
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv .venv-pypi-tinlab
+          .venv-pypi-tinlab/bin/python -m pip install --upgrade pip build twine
+          mkdir -p dist-pypi-tinlab
+          (
+            cd packages/tinlab-py
+            ../../.venv-pypi-tinlab/bin/python -m build --outdir ../../dist-pypi-tinlab
+          )
+          .venv-pypi-tinlab/bin/twine check dist-pypi-tinlab/*
+          ls -la dist-pypi-tinlab
+
+      - name: Upload PyPI distribution artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pypi-tinlab-package
+          path: dist-pypi-tinlab/*
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Attest SLSA build provenance for PyPI distributions
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist-pypi-tinlab/*
+
+      - name: Publish tinlab to PyPI via OIDC Trusted Publishing
+        if: ${{ github.event_name == 'push' || inputs.dry_run == false }}
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist-pypi-tinlab
+          skip-existing: false

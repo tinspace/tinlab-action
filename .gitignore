@@ -1,0 +1,13 @@
+node_modules/
+dist/
+dist-npm/
+dist-pypi/
+dist-pypi-tinlab/
+.venv*/
+__pycache__/
+.pytest_cache/
+*.egg-info/
+*.tgz
+.env
+.env.*
+.DS_Store

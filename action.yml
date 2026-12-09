@@ -1,0 +1,990 @@
+name: "TinLab Chaos & Readiness Gate"
+description: "Run deterministic x402 v2, MCP (2025-03-26 / 2025-11-25 / 2026-07-28), and A2A v1.0 chaos suites, unified protocol checks, and Agent Readiness audits with a SHA-256-verified tinlab binary."
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  suite:
+    description: "Path to the declarative version: 1 TinLab Chaos Suite YAML file (required when mode is 'test'; optional fallback target when mode is 'check' or 'ready')."
+    required: false
+    default: ""
+  mode:
+    description: "Execution mode: 'test' (tinlab test suite), 'check' (tinlab check unified audit), or 'ready' (tinlab ready 0-100 Agent Readiness audit)."
+    required: false
+    default: "test"
+  min_score:
+    description: "Optional minimum readiness/protocol score threshold (0-100); passes --min-score when non-empty in 'check' or 'ready' mode."
+    required: false
+    default: ""
+  target:
+    description: "Target URL/file for 'check' or 'ready' mode, or target base URL override for 'test' mode (defaults to suite target or https://sandbox.tinlab.dev)."
+    required: false
+    default: ""
+  policy:
+    description: "Optional path to spend-policy.yaml override."
+    required: false
+    default: ""
+  cassette:
+    description: "Optional path to a recorded JSONL VCR cassette for offline replay."
+    required: false
+    default: ""
+  version:
+    description: "TinLab CLI release version to download (for example 0.1.0 or v0.1.0)."
+    required: false
+    default: "0.1.0"
+  repository:
+    description: "GitHub repository (owner/repo) hosting TinLab CLI release binaries."
+    required: false
+    default: "tinspace/tinlab-action"
+  binary_path:
+    description: "Optional path to a pre-installed or locally built tinlab binary (skips release download)."
+    required: false
+    default: ""
+  checksum_sha256:
+    description: "Optional 64-character hex SHA-256 digest override; when omitted during release download, verifies against SHA256SUMS.txt."
+    required: false
+    default: ""
+  verify_provenance:
+    description: "Verify GitHub SLSA build provenance attestation via gh attestation verify ('auto', 'true', or 'false')."
+    required: false
+    default: "false"
+  sarif_out:
+    description: "Output path for SARIF v2.1.0 diagnostics."
+    required: false
+    default: "tinlab-results.sarif"
+  markdown_out:
+    description: "Output path for the Markdown PR summary."
+    required: false
+    default: "tinlab-summary.md"
+  json_out:
+    description: "Output path for the JSON suite report."
+    required: false
+    default: "tinlab-report.json"
+  upload_sarif:
+    description: "Upload generated SARIF alerts to GitHub Code Scanning ('true' or 'false')."
+    required: false
+    default: "false"
+  write_step_summary:
+    description: "Append Markdown report to GITHUB_STEP_SUMMARY ('true' or 'false')."
+    required: false
+    default: "true"
+  print_response:
+    description: "Print full JSON suite report to stdout instead of concise text summary ('true' or 'false')."
+    required: false
+    default: "false"
+  timeout_ms:
+    description: "Request and command timeout in milliseconds for tinlab test."
+    required: false
+    default: "10000"
+  tinlab_api_key:
+    description: "Optional TinLab API key for uploading CI run results to /api/ci-runs."
+    required: false
+    default: ""
+  tinlab_api_url:
+    description: "Hosted TinLab API origin URL (must use https://)."
+    required: false
+    default: "https://tinlab.dev"
+  comment_on_pr:
+    description: "Post or update a sticky idempotent TinLab PR comment ('true' or 'false'). Gracefully skips on HTTP 403/404 fork PR tokens."
+    required: false
+    default: "false"
+  github_token:
+    description: "GitHub token used when comment_on_pr is 'true' (defaults to github.token)."
+    required: false
+    default: "${{ github.token }}"
+  baseline_json:
+    description: "Optional path to a baseline TinLab JSON report for computing score and token deltas in PR comments."
+    required: false
+    default: ""
+
+outputs:
+  exit_code:
+    description: "Exit code returned by tinlab ('0' pass, '2' failed assertions or threshold, '1' setup/parse error)."
+    value: ${{ steps.run.outputs.exit_code }}
+  status:
+    description: "Run status ('passed' or 'failed')."
+    value: ${{ steps.run.outputs.status }}
+  badge_status:
+    description: "Badge-friendly status ('passing' or 'failing')."
+    value: ${{ steps.run.outputs.badge_status }}
+  passed_count:
+    description: "Number of passing cases (or '1'/'0' in check/ready modes)."
+    value: ${{ steps.run.outputs.passed_count }}
+  failed_count:
+    description: "Number of failing cases (or '0'/'1' in check/ready modes)."
+    value: ${{ steps.run.outputs.failed_count }}
+  total_tokens:
+    description: "Total metered tokens reported by tinlab."
+    value: ${{ steps.run.outputs.total_tokens }}
+  sarif_file:
+    description: "Path to the generated SARIF report if created, otherwise empty."
+    value: ${{ steps.run.outputs.sarif_file }}
+  markdown_file:
+    description: "Path to the generated Markdown report if created, otherwise empty."
+    value: ${{ steps.run.outputs.markdown_file }}
+  json_file:
+    description: "Path to the generated JSON report if created, otherwise empty."
+    value: ${{ steps.run.outputs.json_file }}
+  pr_comment_url:
+    description: "HTML URL of the created or updated sticky PR comment if posted, otherwise empty."
+    value: ${{ steps.pr_comment.outputs.pr_comment_url }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Mask secrets and verify tinlab binary
+      id: prepare
+      shell: bash
+      env:
+        INPUT_SUITE: ${{ inputs.suite }}
+        INPUT_MODE: ${{ inputs.mode }}
+        INPUT_MIN_SCORE: ${{ inputs.min_score }}
+        INPUT_TARGET: ${{ inputs.target }}
+        INPUT_VERSION: ${{ inputs.version }}
+        INPUT_REPOSITORY: ${{ inputs.repository }}
+        INPUT_BINARY_PATH: ${{ inputs.binary_path }}
+        INPUT_CHECKSUM_SHA256: ${{ inputs.checksum_sha256 }}
+        INPUT_VERIFY_PROVENANCE: ${{ inputs.verify_provenance }}
+        INPUT_SARIF_OUT: ${{ inputs.sarif_out }}
+        INPUT_MARKDOWN_OUT: ${{ inputs.markdown_out }}
+        INPUT_JSON_OUT: ${{ inputs.json_out }}
+        INPUT_UPLOAD_SARIF: ${{ inputs.upload_sarif }}
+        INPUT_WRITE_STEP_SUMMARY: ${{ inputs.write_step_summary }}
+        INPUT_PRINT_RESPONSE: ${{ inputs.print_response }}
+        INPUT_TIMEOUT_MS: ${{ inputs.timeout_ms }}
+        INPUT_TINLAB_API_KEY: ${{ inputs.tinlab_api_key }}
+        INPUT_TINLAB_API_URL: ${{ inputs.tinlab_api_url }}
+        INPUT_COMMENT_ON_PR: ${{ inputs.comment_on_pr }}
+        INPUT_GITHUB_TOKEN: ${{ inputs.github_token }}
+      run: |
+        set -euo pipefail
+
+        if [ -n "${INPUT_TINLAB_API_KEY:-}" ]; then
+          echo "::add-mask::${INPUT_TINLAB_API_KEY}"
+          if [[ "${INPUT_TINLAB_API_KEY}" == *$'\n'* || "${INPUT_TINLAB_API_KEY}" == *$'\r'* ]]; then
+            echo "::error::tinlab_api_key must be a single-line token." >&2
+            exit 1
+          fi
+        fi
+
+        if [ -n "${INPUT_GITHUB_TOKEN:-}" ]; then
+          echo "::add-mask::${INPUT_GITHUB_TOKEN}"
+        fi
+
+        MODE_VAL="${INPUT_MODE:-test}"
+        case "$MODE_VAL" in
+          test|check|ready) ;;
+          *)
+            echo "::error::Invalid mode '${MODE_VAL}'. Expected 'test', 'check', or 'ready'." >&2
+            exit 1
+            ;;
+        esac
+
+        if [ "$MODE_VAL" = "test" ]; then
+          if [ -z "${INPUT_SUITE:-}" ]; then
+            echo "::error::Input 'suite' must not be empty when mode is 'test'." >&2
+            exit 1
+          fi
+          if [ -n "${INPUT_MIN_SCORE:-}" ]; then
+            echo "::error::Input 'min_score' is only supported when mode is 'check' or 'ready'." >&2
+            exit 1
+          fi
+        else
+          RESOLVED_TARGET="${INPUT_TARGET:-}"
+          if [ -z "$RESOLVED_TARGET" ]; then
+            RESOLVED_TARGET="${INPUT_SUITE:-}"
+          fi
+          if [ -z "$RESOLVED_TARGET" ]; then
+            echo "::error::Input 'target' (or 'suite') must not be empty when mode is '${MODE_VAL}'." >&2
+            exit 1
+          fi
+          if [ -n "${INPUT_MIN_SCORE:-}" ]; then
+            score_re='^(0|[1-9][0-9]?|100)$'
+            if [[ ! "${INPUT_MIN_SCORE}" =~ $score_re ]]; then
+              echo "::error::Invalid min_score '${INPUT_MIN_SCORE}'. Expected integer between 0 and 100." >&2
+              exit 1
+            fi
+          fi
+        fi
+
+        if [ -z "${INPUT_SARIF_OUT:-}" ] || [ -z "${INPUT_MARKDOWN_OUT:-}" ] || [ -z "${INPUT_JSON_OUT:-}" ]; then
+          echo "::error::Output file path inputs (sarif_out, markdown_out, json_out) must not be empty." >&2
+          exit 1
+        fi
+
+        version_re='^v?[0-9]+\.[0-9]+\.[0-9]+([-.][a-zA-Z0-9._]+)?$'
+        if [[ ! "${INPUT_VERSION:-}" =~ $version_re ]]; then
+          echo "::error::Invalid version '${INPUT_VERSION:-}'. Expected semantic version (e.g. 0.1.0 or v0.1.0)." >&2
+          exit 1
+        fi
+
+        repo_re='^[a-zA-Z0-9._-]+/[a-zA-Z0-9._-]+$'
+        if [[ ! "${INPUT_REPOSITORY:-}" =~ $repo_re ]]; then
+          echo "::error::Invalid repository '${INPUT_REPOSITORY:-}'. Expected '<owner>/<repo>'." >&2
+          exit 1
+        fi
+
+        timeout_re='^[1-9][0-9]*$'
+        if [[ ! "${INPUT_TIMEOUT_MS:-}" =~ $timeout_re ]]; then
+          echo "::error::Invalid timeout_ms '${INPUT_TIMEOUT_MS:-}'. Expected positive integer." >&2
+          exit 1
+        fi
+
+        api_url_re='^https://[^[:space:]]+$'
+        if [[ ! "${INPUT_TINLAB_API_URL:-}" =~ $api_url_re ]]; then
+          echo "::error::Invalid tinlab_api_url '${INPUT_TINLAB_API_URL:-}'. Must start with https:// without whitespace." >&2
+          exit 1
+        fi
+
+        for bool_name in upload_sarif write_step_summary print_response comment_on_pr; do
+          case "$bool_name" in
+            upload_sarif) bool_val="${INPUT_UPLOAD_SARIF:-}" ;;
+            write_step_summary) bool_val="${INPUT_WRITE_STEP_SUMMARY:-}" ;;
+            print_response) bool_val="${INPUT_PRINT_RESPONSE:-}" ;;
+            comment_on_pr) bool_val="${INPUT_COMMENT_ON_PR:-}" ;;
+          esac
+          if [ "$bool_val" != "true" ] && [ "$bool_val" != "false" ]; then
+            echo "::error::Input '${bool_name}' must be 'true' or 'false' (got '${bool_val}')." >&2
+            exit 1
+          fi
+        done
+
+        EXPECTED_SHA=""
+        if [ -n "${INPUT_CHECKSUM_SHA256:-}" ]; then
+          sha_re='^[0-9a-fA-F]{64}$'
+          if [[ ! "$INPUT_CHECKSUM_SHA256" =~ $sha_re ]]; then
+            echo "::error::Invalid checksum_sha256. Expected exactly 64 hexadecimal characters." >&2
+            exit 1
+          fi
+          EXPECTED_SHA="$(printf '%s' "$INPUT_CHECKSUM_SHA256" | tr '[:upper:]' '[:lower:]')"
+        fi
+
+        VERIFY_PROVENANCE_VAL="${INPUT_VERIFY_PROVENANCE:-auto}"
+        case "$VERIFY_PROVENANCE_VAL" in
+          auto|true|false) ;;
+          *)
+            echo "::error::Invalid verify_provenance '${VERIFY_PROVENANCE_VAL}'. Expected 'auto', 'true', or 'false'." >&2
+            exit 1
+            ;;
+        esac
+
+        compute_sha256() {
+          local file_path="$1"
+          if command -v sha256sum >/dev/null 2>&1; then
+            sha256sum "$file_path" | awk '{print tolower($1)}'
+          elif command -v shasum >/dev/null 2>&1; then
+            shasum -a 256 "$file_path" | awk '{print tolower($1)}'
+          elif command -v openssl >/dev/null 2>&1; then
+            openssl dgst -sha256 -r "$file_path" | awk '{print tolower($1)}'
+          elif command -v python3 >/dev/null 2>&1; then
+            python3 -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest().lower())' "$file_path"
+          else
+            echo "::error::No SHA-256 verification utility found (sha256sum, shasum, openssl, or python3)." >&2
+            return 1
+          fi
+        }
+
+        if [ -n "${INPUT_BINARY_PATH:-}" ]; then
+          if [ ! -f "$INPUT_BINARY_PATH" ] || [ ! -x "$INPUT_BINARY_PATH" ]; then
+            echo "::error::Provided binary_path '${INPUT_BINARY_PATH}' is missing or not an executable file." >&2
+            exit 1
+          fi
+          if [ -n "$EXPECTED_SHA" ]; then
+            ACTUAL_SHA="$(compute_sha256 "$INPUT_BINARY_PATH")"
+            if [ -z "$ACTUAL_SHA" ] || [ "$ACTUAL_SHA" != "$EXPECTED_SHA" ]; then
+              echo "::error::SHA-256 mismatch for local binary '${INPUT_BINARY_PATH}': expected ${EXPECTED_SHA}, got ${ACTUAL_SHA}." >&2
+              exit 1
+            fi
+          fi
+          echo "bin_path=${INPUT_BINARY_PATH}" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+
+        OS_RAW="${RUNNER_OS:-$(uname -s)}"
+        ARCH_RAW="${RUNNER_ARCH:-$(uname -m)}"
+        OS_LOWER="$(printf '%s' "$OS_RAW" | tr '[:upper:]' '[:lower:]')"
+        ARCH_LOWER="$(printf '%s' "$ARCH_RAW" | tr '[:upper:]' '[:lower:]')"
+
+        case "$OS_LOWER" in
+          linux*) OS_KEY="linux" ;;
+          macos*|darwin*) OS_KEY="macos" ;;
+          windows*|mingw*|msys*|cygwin*) OS_KEY="windows" ;;
+          *)
+            echo "::error::Unsupported runner OS '${OS_RAW}'." >&2
+            exit 1
+            ;;
+        esac
+
+        case "$ARCH_LOWER" in
+          x64|x86_64|amd64) ARCH_KEY="x64" ;;
+          arm64|aarch64) ARCH_KEY="arm64" ;;
+          *)
+            echo "::error::Unsupported runner architecture '${ARCH_RAW}'." >&2
+            exit 1
+            ;;
+        esac
+
+        case "${OS_KEY}:${ARCH_KEY}" in
+          linux:x64)
+            TARGET="x86_64-unknown-linux-gnu"
+            EXT="tar.gz"
+            BIN_NAME="tinlab"
+            ;;
+          linux:arm64)
+            TARGET="aarch64-unknown-linux-gnu"
+            EXT="tar.gz"
+            BIN_NAME="tinlab"
+            ;;
+          macos:arm64)
+            TARGET="aarch64-apple-darwin"
+            EXT="tar.gz"
+            BIN_NAME="tinlab"
+            ;;
+          macos:x64)
+            TARGET="x86_64-apple-darwin"
+            EXT="tar.gz"
+            BIN_NAME="tinlab"
+            ;;
+          windows:x64)
+            TARGET="x86_64-pc-windows-msvc"
+            EXT="zip"
+            BIN_NAME="tinlab.exe"
+            ;;
+          *)
+            echo "::error::Unsupported platform combination '${OS_KEY}:${ARCH_KEY}'." >&2
+            exit 1
+            ;;
+        esac
+
+        VER="${INPUT_VERSION#v}"
+        TAG="v${VER}"
+        ARCHIVE_NAME="tinlab-${VER}-${TARGET}.${EXT}"
+        BASE_URL="https://github.com/${INPUT_REPOSITORY}/releases/download/${TAG}"
+        ARCHIVE_URL="${BASE_URL}/${ARCHIVE_NAME}"
+        SUMS_URL="${BASE_URL}/SHA256SUMS.txt"
+
+        TMP_DIR="$(mktemp -d "${RUNNER_TEMP:-/tmp}/tinlab-action.XXXXXX")"
+        ARCHIVE_PATH="${TMP_DIR}/${ARCHIVE_NAME}"
+        SUMS_PATH="${TMP_DIR}/SHA256SUMS.txt"
+        EXTRACT_DIR="${TMP_DIR}/bin"
+
+        curl --proto '=https' --tlsv1.2 -fsSL -o "$ARCHIVE_PATH" "$ARCHIVE_URL"
+
+        if [ -z "$EXPECTED_SHA" ]; then
+          curl --proto '=https' --tlsv1.2 -fsSL -o "$SUMS_PATH" "$SUMS_URL"
+          sum_re='^([0-9a-fA-F]{64})[[:space:]]+\*?(\./)?([^[:space:]]+)[[:space:]]*$'
+          match_count=0
+          while IFS= read -r line || [ -n "$line" ]; do
+            line="${line%$'\r'}"
+            if [[ "$line" =~ $sum_re ]]; then
+              entry_hash="${BASH_REMATCH[1]}"
+              entry_file="${BASH_REMATCH[3]}"
+              if [ "$entry_file" = "$ARCHIVE_NAME" ]; then
+                EXPECTED_SHA="$(printf '%s' "$entry_hash" | tr '[:upper:]' '[:lower:]')"
+                match_count=$((match_count + 1))
+              fi
+            fi
+          done < "$SUMS_PATH"
+
+          if [ "$match_count" -ne 1 ] || [ -z "$EXPECTED_SHA" ]; then
+            echo "::error::SHA256SUMS.txt did not contain a unique checksum entry for '${ARCHIVE_NAME}' (matches: ${match_count})." >&2
+            rm -rf "$TMP_DIR"
+            exit 1
+          fi
+        fi
+
+        ACTUAL_SHA="$(compute_sha256 "$ARCHIVE_PATH")"
+        if [ -z "$ACTUAL_SHA" ] || [ "$ACTUAL_SHA" != "$EXPECTED_SHA" ]; then
+          echo "::error::SHA-256 verification failed for '${ARCHIVE_NAME}': expected ${EXPECTED_SHA}, got ${ACTUAL_SHA}." >&2
+          rm -rf "$TMP_DIR"
+          exit 1
+        fi
+
+        if [ "$VERIFY_PROVENANCE_VAL" = "true" ]; then
+          if ! command -v gh >/dev/null 2>&1; then
+            echo "::error::verify_provenance='true' requires GitHub CLI (gh), which was not found in PATH." >&2
+            rm -rf "$TMP_DIR"
+            exit 1
+          fi
+          if ! gh attestation verify "$ARCHIVE_PATH" --repo "$INPUT_REPOSITORY"; then
+            echo "::error::SLSA build provenance verification failed for '${ARCHIVE_NAME}' (repo: ${INPUT_REPOSITORY})." >&2
+            rm -rf "$TMP_DIR"
+            exit 1
+          fi
+        elif [ "$VERIFY_PROVENANCE_VAL" = "auto" ]; then
+          if command -v gh >/dev/null 2>&1 && [ -n "${GH_TOKEN:-${GITHUB_TOKEN:-}}" ]; then
+            if ! gh attestation verify "$ARCHIVE_PATH" --repo "$INPUT_REPOSITORY"; then
+              echo "::error::SLSA build provenance verification failed for '${ARCHIVE_NAME}' (repo: ${INPUT_REPOSITORY})." >&2
+              rm -rf "$TMP_DIR"
+              exit 1
+            fi
+          else
+            echo "::warning::SHA-256 digest verified for '${ARCHIVE_NAME}', but SLSA build provenance verification was skipped because gh CLI or GH_TOKEN/GITHUB_TOKEN is unavailable. Pass GH_TOKEN (or GITHUB_TOKEN) and set verify_provenance: 'true' to require strict attestation verification." >&2
+          fi
+        fi
+
+        mkdir -p "$EXTRACT_DIR"
+        if [ "$EXT" = "tar.gz" ]; then
+          tar -xzf "$ARCHIVE_PATH" -C "$EXTRACT_DIR"
+        else
+          if command -v unzip >/dev/null 2>&1; then
+            unzip -q -o "$ARCHIVE_PATH" -d "$EXTRACT_DIR"
+          elif command -v powershell.exe >/dev/null 2>&1; then
+            WIN_ARCHIVE="$(cygpath -w "$ARCHIVE_PATH")"
+            WIN_EXTRACT="$(cygpath -w "$EXTRACT_DIR")"
+            powershell.exe -NoProfile -NonInteractive -Command "Expand-Archive -Path '$WIN_ARCHIVE' -DestinationPath '$WIN_EXTRACT' -Force"
+          else
+            echo "::error::No zip extraction tool (unzip or powershell.exe) found." >&2
+            rm -rf "$TMP_DIR"
+            exit 1
+          fi
+        fi
+
+        rm -f "$ARCHIVE_PATH" "$SUMS_PATH"
+
+        RESOLVED_BIN="${EXTRACT_DIR}/${BIN_NAME}"
+        if [ ! -f "$RESOLVED_BIN" ]; then
+          RESOLVED_BIN="$(find "$EXTRACT_DIR" -maxdepth 2 -type f -name "$BIN_NAME" | head -n 1 || true)"
+        fi
+        if [ -z "$RESOLVED_BIN" ] || [ ! -f "$RESOLVED_BIN" ]; then
+          echo "::error::Expected binary '${BIN_NAME}' not found inside verified archive '${ARCHIVE_NAME}'." >&2
+          rm -rf "$TMP_DIR"
+          exit 1
+        fi
+
+        if [ "$OS_KEY" != "windows" ]; then
+          chmod +x "$RESOLVED_BIN"
+        fi
+        if [ ! -x "$RESOLVED_BIN" ]; then
+          echo "::error::Extracted binary '${RESOLVED_BIN}' is not executable." >&2
+          rm -rf "$TMP_DIR"
+          exit 1
+        fi
+
+        echo "bin_path=${RESOLVED_BIN}" >> "$GITHUB_OUTPUT"
+
+    - name: Run tinlab gate
+      id: run
+      shell: bash
+      env:
+        TINLAB_BIN: ${{ steps.prepare.outputs.bin_path }}
+        INPUT_MODE: ${{ inputs.mode }}
+        INPUT_MIN_SCORE: ${{ inputs.min_score }}
+        INPUT_SUITE: ${{ inputs.suite }}
+        INPUT_TARGET: ${{ inputs.target }}
+        INPUT_POLICY: ${{ inputs.policy }}
+        INPUT_CASSETTE: ${{ inputs.cassette }}
+        INPUT_SARIF_OUT: ${{ inputs.sarif_out }}
+        INPUT_MARKDOWN_OUT: ${{ inputs.markdown_out }}
+        INPUT_JSON_OUT: ${{ inputs.json_out }}
+        INPUT_WRITE_STEP_SUMMARY: ${{ inputs.write_step_summary }}
+        INPUT_PRINT_RESPONSE: ${{ inputs.print_response }}
+        INPUT_TIMEOUT_MS: ${{ inputs.timeout_ms }}
+      run: |
+        set -euo pipefail
+
+        mkdir -p "$(dirname "$INPUT_JSON_OUT")" "$(dirname "$INPUT_MARKDOWN_OUT")" "$(dirname "$INPUT_SARIF_OUT")"
+        MODE_VAL="${INPUT_MODE:-test}"
+
+        read_json_metric() {
+          local json_file="$1"
+          local key="$2"
+          if [ ! -s "$json_file" ]; then
+            echo "0"
+            return
+          fi
+          local val=""
+          if command -v jq >/dev/null 2>&1; then
+            val="$(jq -r --arg k "$key" '.[$k] // 0' "$json_file" 2>/dev/null || echo "0")"
+          elif command -v node >/dev/null 2>&1; then
+            val="$(node -e 'const fs=require("fs");const d=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));console.log(Number(d[process.argv[2]]??0));' "$json_file" "$key" 2>/dev/null || echo "0")"
+          elif command -v python3 >/dev/null 2>&1; then
+            val="$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(int(d.get(sys.argv[2],0) or 0))' "$json_file" "$key" 2>/dev/null || echo "0")"
+          else
+            val="$(sed -nE "s/.*\"${key}\":[[:space:]]*([0-9]+).*/\1/p" "$json_file" | head -n 1 || echo "0")"
+          fi
+          int_re='^[0-9]+$'
+          if [[ "$val" =~ $int_re ]]; then
+            echo "$val"
+          else
+            echo "0"
+          fi
+        }
+
+        emit_v2_reports_from_json() {
+          local json_file="$1"
+          local md_file="$2"
+          local sarif_file="$3"
+          local print_json="$4"
+          if [ ! -s "$json_file" ]; then
+            return
+          fi
+          if command -v node >/dev/null 2>&1; then
+            node -e '
+              const fs = require("fs");
+              const data = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+              const mdPath = process.argv[2];
+              const sarifPath = process.argv[3];
+              const printJson = process.argv[4] === "true";
+
+              const redact = (value) => {
+                let text = String(value ?? "");
+                text = text.replace(/-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/g, "[REDACTED_PRIVATE_KEY]");
+                text = text.replace(/\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]{6,}/gi, "$1 [REDACTED]");
+                text = text.replace(/\b(Authorization|Proxy-Authorization|X-TinLab-Key|X-TinLab-Admin-Token|X-TinLab-Internal-Secret|X-TinLab-Attest-Secret|X-API-Key|PAYMENT-SIGNATURE|Cookie|Set-Cookie)\s*:\s*[^\r\n,;]+/gi, "$1: [REDACTED]");
+                text = text.replace(/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g, "[REDACTED_JWT]");
+                text = text.replace(/\b(gh[pousr]_[A-Za-z0-9]{12,}|github_pat_[A-Za-z0-9_]{16,})\b/g, "[REDACTED_GH_TOKEN]");
+                text = text.replace(/\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g, "[REDACTED_AWS_KEY]");
+                text = text.replace(/\bsk-(?:proj-|ant-|live-|test-)?[A-Za-z0-9_-]{12,}\b/g, "[REDACTED_API_KEY]");
+                text = text.replace(/\b(?:whsec|tl_(?:live|test))_[A-Za-z0-9_-]{12,}\b/g, "[REDACTED_TOKEN]");
+                text = text.replace(/\bTINLAB_CANARY_[A-Za-z0-9_-]+\b/g, "[REDACTED_CANARY]");
+                text = text.replace(/(https?:\/\/)[^/\s:@?#]+:[^/\s@?#]+@/gi, "$1[REDACTED]@");
+                return text;
+              };
+
+              const kind = redact(data.kind || "check");
+              const target = redact(data.target || "unknown");
+              const score = data.score ?? data.readinessScore ?? null;
+              const sha = data.manifestSha256 ? redact(data.manifestSha256) : null;
+              const tokens = data.tokenCount ?? null;
+              const findings = Array.isArray(data.findings) ? data.findings : [];
+
+              if (printJson) {
+                console.log(redact(JSON.stringify(data, null, 2)));
+              } else {
+                const parts = [`TinLab ${kind}: target=${target}`];
+                if (score !== null && score !== undefined) parts.push(`score=${score}/100`);
+                if (tokens !== null && tokens !== undefined) parts.push(`tokens=${tokens}`);
+                if (sha) parts.push(`manifestHash=${sha}`);
+                parts.push(`findings=${findings.length}`);
+                console.log(parts.join(" "));
+              }
+
+              const md = [`### TinLab \`${kind}\` Audit Summary`, `- **Target:** \`${target}\``];
+              if (score !== null && score !== undefined) md.push(`- **Readiness Score:** **${score} / 100**`);
+              if (sha) md.push(`- **Manifest Hash (JCS SHA-256):** \`${sha}\``);
+              if (tokens !== null && tokens !== undefined) md.push(`- **Schema Tokens:** \`${tokens}\``);
+              if (findings.length === 0) {
+                md.push("", "No issues detected.");
+              } else {
+                md.push("", "| Level | Rule | Detail |", "| --- | --- | --- |");
+                for (const f of findings) {
+                  const msg = redact(f.message || "").replace(/\|/g, "\\|");
+                  md.push(`| ${redact(f.level || "note")} | \`${redact(f.ruleId || "tinlab")}\` | ${msg} |`);
+                }
+              }
+              fs.writeFileSync(mdPath, md.join("\n") + "\n", "utf8");
+
+              const ruleMap = new Map();
+              for (const f of findings) {
+                const ruleId = redact(f.ruleId || "tinlab");
+                if (!ruleMap.has(ruleId)) {
+                  ruleMap.set(ruleId, {
+                    id: ruleId,
+                    shortDescription: { text: redact(f.message || "") },
+                  });
+                }
+              }
+
+              const sarif = {
+                $schema: "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/main/sarif-2.1/schema/sarif-schema-2.1.0.json",
+                version: "2.1.0",
+                runs: [{
+                  tool: {
+                    driver: {
+                      name: "TinLab",
+                      rules: Array.from(ruleMap.values()),
+                    },
+                  },
+                  results: findings.map((f) => ({
+                    ruleId: redact(f.ruleId || "tinlab"),
+                    level: f.level === "error" ? "error" : f.level === "warning" ? "warning" : "note",
+                    message: { text: redact(f.message || "") },
+                    locations: [{ physicalLocation: { artifactLocation: { uri: target } } }],
+                  })),
+                }],
+              };
+              fs.writeFileSync(sarifPath, JSON.stringify(sarif, null, 2) + "\n", "utf8");
+            ' "$json_file" "$md_file" "$sarif_file" "$print_json"
+          elif command -v python3 >/dev/null 2>&1; then
+            python3 - "$json_file" "$md_file" "$sarif_file" "$print_json" <<'PY'
+        import json, re, sys
+        def redact(val):
+            t = str(val if val is not None else "")
+            t = re.sub(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----", "[REDACTED_PRIVATE_KEY]", t)
+            t = re.sub(r"\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]{6,}", r"\1 [REDACTED]", t, flags=re.I)
+            t = re.sub(r"\b(Authorization|Proxy-Authorization|X-TinLab-Key|X-TinLab-Admin-Token|X-TinLab-Internal-Secret|X-TinLab-Attest-Secret|X-API-Key|PAYMENT-SIGNATURE|Cookie|Set-Cookie)\s*:\s*[^\r\n,;]+", r"\1: [REDACTED]", t, flags=re.I)
+            t = re.sub(r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b", "[REDACTED_JWT]", t)
+            t = re.sub(r"\b(gh[pousr]_[A-Za-z0-9]{12,}|github_pat_[A-Za-z0-9_]{16,})\b", "[REDACTED_GH_TOKEN]", t)
+            t = re.sub(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b", "[REDACTED_AWS_KEY]", t)
+            t = re.sub(r"\bsk-(?:proj-|ant-|live-|test-)?[A-Za-z0-9_-]{12,}\b", "[REDACTED_API_KEY]", t)
+            t = re.sub(r"\b(?:whsec|tl_(?:live|test))_[A-Za-z0-9_-]{12,}\b", "[REDACTED_TOKEN]", t)
+            t = re.sub(r"\bTINLAB_CANARY_[A-Za-z0-9_-]+\b", "[REDACTED_CANARY]", t)
+            t = re.sub(r"(https?://)[^/\s:@?#]+:[^/\s@?#]+@", r"\1[REDACTED]@", t, flags=re.I)
+            return t
+        with open(sys.argv[1], "r", encoding="utf-8") as fh:
+            data = json.load(fh)
+        kind = redact(data.get("kind") or "check")
+        target = redact(data.get("target") or "unknown")
+        score = data.get("score") if data.get("score") is not None else data.get("readinessScore")
+        sha = redact(data.get("manifestSha256")) if data.get("manifestSha256") else None
+        tokens = data.get("tokenCount")
+        findings = data.get("findings") if isinstance(data.get("findings"), list) else []
+        if sys.argv[4] == "true":
+            print(redact(json.dumps(data, indent=2)))
+        else:
+            parts = [f"TinLab {kind}: target={target}"]
+            if score is not None:
+                parts.append(f"score={score}/100")
+            if tokens is not None:
+                parts.append(f"tokens={tokens}")
+            if sha:
+                parts.append(f"manifestHash={sha}")
+            parts.append(f"findings={len(findings)}")
+            print(" ".join(parts))
+        md = [f"### TinLab `{kind}` Audit Summary", f"- **Target:** `{target}`"]
+        if score is not None:
+            md.append(f"- **Readiness Score:** **{score} / 100**")
+        if sha:
+            md.append(f"- **Manifest Hash (JCS SHA-256):** `{sha}`")
+        if tokens is not None:
+            md.append(f"- **Schema Tokens:** `{tokens}`")
+        if not findings:
+            md.extend(["", "No issues detected."])
+        else:
+            md.extend(["", "| Level | Rule | Detail |", "| --- | --- | --- |"])
+            for f in findings:
+                msg = redact(f.get("message", "")).replace("|", "\\|")
+                md.append(f"| {redact(f.get('level', 'note'))} | `{redact(f.get('ruleId', 'tinlab'))}` | {msg} |")
+        with open(sys.argv[2], "w", encoding="utf-8") as mfh:
+            mfh.write("\n".join(md) + "\n")
+        rules_map = {}
+        for f in findings:
+            rid = redact(f.get("ruleId", "tinlab"))
+            if rid not in rules_map:
+                rules_map[rid] = {"id": rid, "shortDescription": {"text": redact(f.get("message", ""))}}
+        sarif = {
+            "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/main/sarif-2.1/schema/sarif-schema-2.1.0.json",
+            "version": "2.1.0",
+            "runs": [{
+                "tool": {"driver": {"name": "TinLab", "rules": list(rules_map.values())}},
+                "results": [{
+                    "ruleId": redact(f.get("ruleId", "tinlab")),
+                    "level": f.get("level") if f.get("level") in ("error", "warning", "note") else "note",
+                    "message": {"text": redact(f.get("message", ""))},
+                    "locations": [{"physicalLocation": {"artifactLocation": {"uri": target}}}],
+                } for f in findings],
+            }],
+        }
+        with open(sys.argv[3], "w", encoding="utf-8") as sfh:
+            json.dump(sarif, sfh, indent=2)
+            sfh.write("\n")
+        PY
+          elif [ "$print_json" = "true" ]; then
+            cat "$json_file"
+          fi
+        }
+
+        if [ "$MODE_VAL" = "test" ]; then
+          if [ "$INPUT_PRINT_RESPONSE" = "true" ]; then
+            FORMAT="json"
+          else
+            FORMAT="text"
+          fi
+
+          args=(
+            test
+            "$INPUT_SUITE"
+            --format "$FORMAT"
+            --sarif-out "$INPUT_SARIF_OUT"
+            --markdown-out "$INPUT_MARKDOWN_OUT"
+            --json-out "$INPUT_JSON_OUT"
+            --timeout-ms "$INPUT_TIMEOUT_MS"
+          )
+          if [ -n "${INPUT_TARGET:-}" ]; then
+            args+=(--target "$INPUT_TARGET")
+          fi
+          if [ -n "${INPUT_POLICY:-}" ]; then
+            args+=(--policy "$INPUT_POLICY")
+          fi
+          if [ -n "${INPUT_CASSETTE:-}" ]; then
+            args+=(--cassette "$INPUT_CASSETTE")
+          fi
+
+          set +e
+          "$TINLAB_BIN" "${args[@]}"
+          TINLAB_EXIT=$?
+          set -e
+
+          PASSED_COUNT="$(read_json_metric "$INPUT_JSON_OUT" "passedCount")"
+          FAILED_COUNT="$(read_json_metric "$INPUT_JSON_OUT" "failedCount")"
+          TOTAL_TOKENS="$(read_json_metric "$INPUT_JSON_OUT" "totalTokens")"
+        else
+          RESOLVED_TARGET="${INPUT_TARGET:-}"
+          if [ -z "$RESOLVED_TARGET" ]; then
+            RESOLVED_TARGET="${INPUT_SUITE:-}"
+          fi
+
+          args=(
+            "$MODE_VAL"
+            "$RESOLVED_TARGET"
+            --format json
+            --timeout-ms "$INPUT_TIMEOUT_MS"
+          )
+          if [ -n "${INPUT_MIN_SCORE:-}" ]; then
+            args+=(--min-score "$INPUT_MIN_SCORE")
+          fi
+
+          set +e
+          "$TINLAB_BIN" "${args[@]}" > "$INPUT_JSON_OUT"
+          TINLAB_EXIT=$?
+          set -e
+
+          if [ ! -s "$INPUT_JSON_OUT" ]; then
+            rm -f "$INPUT_JSON_OUT"
+          else
+            emit_v2_reports_from_json "$INPUT_JSON_OUT" "$INPUT_MARKDOWN_OUT" "$INPUT_SARIF_OUT" "$INPUT_PRINT_RESPONSE"
+          fi
+
+          TOTAL_TOKENS="$(read_json_metric "$INPUT_JSON_OUT" "tokenCount")"
+          if [ "$TINLAB_EXIT" -eq 0 ]; then
+            PASSED_COUNT=1
+            FAILED_COUNT=0
+          else
+            PASSED_COUNT=0
+            FAILED_COUNT=1
+          fi
+        fi
+
+        if [ "$TINLAB_EXIT" -eq 0 ] && [ "$FAILED_COUNT" -eq 0 ]; then
+          RUN_STATUS="passed"
+          BADGE_STATUS="passing"
+        else
+          RUN_STATUS="failed"
+          BADGE_STATUS="failing"
+        fi
+
+        if [ "$INPUT_WRITE_STEP_SUMMARY" = "true" ] && [ -n "${GITHUB_STEP_SUMMARY:-}" ] && [ -f "$INPUT_MARKDOWN_OUT" ]; then
+          cat "$INPUT_MARKDOWN_OUT" >> "$GITHUB_STEP_SUMMARY"
+        fi
+
+        SARIF_FILE=""
+        if [ -f "$INPUT_SARIF_OUT" ]; then
+          SARIF_FILE="$INPUT_SARIF_OUT"
+        fi
+        MARKDOWN_FILE=""
+        if [ -f "$INPUT_MARKDOWN_OUT" ]; then
+          MARKDOWN_FILE="$INPUT_MARKDOWN_OUT"
+        fi
+        JSON_FILE=""
+        if [ -f "$INPUT_JSON_OUT" ]; then
+          JSON_FILE="$INPUT_JSON_OUT"
+        fi
+
+        {
+          echo "exit_code=${TINLAB_EXIT}"
+          echo "status=${RUN_STATUS}"
+          echo "badge_status=${BADGE_STATUS}"
+          echo "passed_count=${PASSED_COUNT}"
+          echo "failed_count=${FAILED_COUNT}"
+          echo "total_tokens=${TOTAL_TOKENS}"
+          echo "sarif_file=${SARIF_FILE}"
+          echo "markdown_file=${MARKDOWN_FILE}"
+          echo "json_file=${JSON_FILE}"
+        } >> "$GITHUB_OUTPUT"
+
+    - name: Upload SARIF alerts
+      if: ${{ inputs.upload_sarif == 'true' && always() && steps.run.outputs.sarif_file != '' }}
+      uses: github/codeql-action/upload-sarif@d2aacf54c2fbc910db8d7ec338fdb54ea48c692d # v3
+      with:
+        sarif_file: ${{ inputs.sarif_out }}
+        category: tinlab
+
+    - name: Upload CI run history to TinLab
+      if: ${{ always() && steps.run.outputs.json_file != '' && inputs.tinlab_api_key != '' }}
+      shell: bash
+      env:
+        INPUT_TINLAB_API_KEY: ${{ inputs.tinlab_api_key }}
+        INPUT_TINLAB_API_URL: ${{ inputs.tinlab_api_url }}
+        INPUT_JSON_OUT: ${{ inputs.json_out }}
+        INPUT_SARIF_OUT: ${{ inputs.sarif_out }}
+        CI_REPO_SLUG: ${{ github.repository }}
+        CI_COMMIT_SHA: ${{ github.sha }}
+        CI_BRANCH: ${{ github.head_ref || github.ref_name }}
+        CI_WORKFLOW: ${{ github.workflow }}
+        CI_PASSED_COUNT: ${{ steps.run.outputs.passed_count }}
+        CI_FAILED_COUNT: ${{ steps.run.outputs.failed_count }}
+        CI_TOTAL_TOKENS: ${{ steps.run.outputs.total_tokens }}
+      run: |
+        set -euo pipefail
+
+        if [ -z "${INPUT_TINLAB_API_KEY:-}" ]; then
+          exit 0
+        fi
+        if [ ! -f "$INPUT_JSON_OUT" ]; then
+          echo "::warning::Skipping CI run upload because '${INPUT_JSON_OUT}' was not generated." >&2
+          exit 0
+        fi
+
+        TMP_UPLOAD_DIR="$(mktemp -d "${RUNNER_TEMP:-/tmp}/tinlab-ci-upload.XXXXXX")"
+        cleanup_upload() {
+          rm -rf "$TMP_UPLOAD_DIR"
+        }
+        trap cleanup_upload EXIT
+
+        PAYLOAD_FILE="${TMP_UPLOAD_DIR}/payload.json"
+        CURL_CFG="${TMP_UPLOAD_DIR}/curl.cfg"
+        chmod 700 "$TMP_UPLOAD_DIR"
+
+        SARIF_ARG=""
+        if [ -f "$INPUT_SARIF_OUT" ]; then
+          SARIF_BYTES="$(wc -c < "$INPUT_SARIF_OUT" | tr -d '[:space:]')"
+          if [ "${SARIF_BYTES:-0}" -le 1048576 ]; then
+            SARIF_ARG="$INPUT_SARIF_OUT"
+          else
+            echo "::warning::SARIF file exceeds 1 MiB (${SARIF_BYTES} bytes); uploading CI run summary without sarif attachment." >&2
+          fi
+        fi
+
+        if command -v jq >/dev/null 2>&1; then
+          if [ -n "$SARIF_ARG" ]; then
+            jq -n \
+              --slurpfile report "$INPUT_JSON_OUT" \
+              --slurpfile sarif "$SARIF_ARG" \
+              --arg repoSlug "${CI_REPO_SLUG}" \
+              --arg commitSha "${CI_COMMIT_SHA}" \
+              --arg branch "${CI_BRANCH:-main}" \
+              --arg workflow "${CI_WORKFLOW:-ci}" \
+              --argjson fallbackPassed "${CI_PASSED_COUNT:-0}" \
+              --argjson fallbackFailed "${CI_FAILED_COUNT:-0}" \
+              --argjson fallbackTokens "${CI_TOTAL_TOKENS:-0}" \
+              '{
+                repoSlug: $repoSlug,
+                commitSha: $commitSha,
+                passedCount: ($report[0].passedCount // $fallbackPassed),
+                failedCount: ($report[0].failedCount // $fallbackFailed),
+                totalTokens: ($report[0].totalTokens // $report[0].tokenCount // $fallbackTokens),
+                summary: { branch: $branch, workflow: $workflow },
+                sarif: $sarif[0]
+              }' > "$PAYLOAD_FILE"
+          else
+            jq -n \
+              --slurpfile report "$INPUT_JSON_OUT" \
+              --arg repoSlug "${CI_REPO_SLUG}" \
+              --arg commitSha "${CI_COMMIT_SHA}" \
+              --arg branch "${CI_BRANCH:-main}" \
+              --arg workflow "${CI_WORKFLOW:-ci}" \
+              --argjson fallbackPassed "${CI_PASSED_COUNT:-0}" \
+              --argjson fallbackFailed "${CI_FAILED_COUNT:-0}" \
+              --argjson fallbackTokens "${CI_TOTAL_TOKENS:-0}" \
+              '{
+                repoSlug: $repoSlug,
+                commitSha: $commitSha,
+                passedCount: ($report[0].passedCount // $fallbackPassed),
+                failedCount: ($report[0].failedCount // $fallbackFailed),
+                totalTokens: ($report[0].totalTokens // $report[0].tokenCount // $fallbackTokens),
+                summary: { branch: $branch, workflow: $workflow }
+              }' > "$PAYLOAD_FILE"
+          fi
+        elif command -v node >/dev/null 2>&1; then
+          node -e '
+            const fs = require("fs");
+            const report = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+            const payload = {
+              repoSlug: process.env.CI_REPO_SLUG,
+              commitSha: process.env.CI_COMMIT_SHA,
+              passedCount: Number(report.passedCount ?? process.env.CI_PASSED_COUNT ?? 0),
+              failedCount: Number(report.failedCount ?? process.env.CI_FAILED_COUNT ?? 0),
+              totalTokens: Number(report.totalTokens ?? report.tokenCount ?? process.env.CI_TOTAL_TOKENS ?? 0),
+              summary: {
+                branch: process.env.CI_BRANCH || "main",
+                workflow: process.env.CI_WORKFLOW || "ci",
+              },
+            };
+            if (process.argv[2]) {
+              payload.sarif = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+            }
+            fs.writeFileSync(process.argv[3], JSON.stringify(payload));
+          ' "$INPUT_JSON_OUT" "$SARIF_ARG" "$PAYLOAD_FILE"
+        elif command -v python3 >/dev/null 2>&1; then
+          python3 - "$INPUT_JSON_OUT" "$SARIF_ARG" "$PAYLOAD_FILE" <<'PY'
+        import json, os, sys
+        with open(sys.argv[1], "r", encoding="utf-8") as fh:
+            report = json.load(fh)
+        payload = {
+            "repoSlug": os.environ["CI_REPO_SLUG"],
+            "commitSha": os.environ["CI_COMMIT_SHA"],
+            "passedCount": int(report.get("passedCount", os.environ.get("CI_PASSED_COUNT", 0))),
+            "failedCount": int(report.get("failedCount", os.environ.get("CI_FAILED_COUNT", 0))),
+            "totalTokens": int(report.get("totalTokens") or report.get("tokenCount") or os.environ.get("CI_TOTAL_TOKENS", 0) or 0),
+            "summary": {
+                "branch": os.environ.get("CI_BRANCH") or "main",
+                "workflow": os.environ.get("CI_WORKFLOW") or "ci",
+            },
+        }
+        if sys.argv[2]:
+            with open(sys.argv[2], "r", encoding="utf-8") as sfh:
+                payload["sarif"] = json.load(sfh)
+        with open(sys.argv[3], "w", encoding="utf-8") as out:
+            json.dump(payload, out)
+        PY
+        else
+          echo "::warning::Cannot build JSON payload for CI upload (jq, node, or python3 missing)." >&2
+          exit 0
+        fi
+
+        ESCAPED_KEY="${INPUT_TINLAB_API_KEY//\\/\\\\}"
+        ESCAPED_KEY="${ESCAPED_KEY//\"/\\\"}"
+        umask 077
+        printf 'header = "X-TinLab-Key: %s"\n' "$ESCAPED_KEY" > "$CURL_CFG"
+
+        TARGET_URL="${INPUT_TINLAB_API_URL%/}/api/ci-runs"
+        if ! curl --proto '=https' --tlsv1.2 -fsS --max-time 15 \
+          -X POST \
+          -H "Content-Type: application/json" \
+          -K "$CURL_CFG" \
+          --data-binary "@${PAYLOAD_FILE}" \
+          "$TARGET_URL" >/dev/null; then
+          echo "::warning::Failed to upload CI run summary to ${TARGET_URL}." >&2
+        fi
+
+    - name: Post or update PR comment
+      id: pr_comment
+      if: ${{ inputs.comment_on_pr == 'true' && always() && steps.run.outputs.json_file != '' }}
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github_token }}
+        GITHUB_EVENT_NAME: ${{ github.event_name }}
+        GITHUB_REPOSITORY: ${{ github.repository }}
+        GITHUB_SERVER_URL: ${{ github.server_url }}
+        GITHUB_API_URL: ${{ github.api_url }}
+        GITHUB_RUN_ID: ${{ github.run_id }}
+        ACTION_PATH: ${{ github.action_path }}
+        TINLAB_JSON_FILE: ${{ steps.run.outputs.json_file }}
+        TINLAB_RUN_STATUS: ${{ steps.run.outputs.status }}
+        TINLAB_EXIT_CODE: ${{ steps.run.outputs.exit_code }}
+        INPUT_BASELINE_JSON: ${{ inputs.baseline_json }}
+      run: |
+        set -euo pipefail
+
+        if [ "${GITHUB_EVENT_NAME:-}" != "pull_request" ] && [ "${GITHUB_EVENT_NAME:-}" != "pull_request_target" ]; then
+          echo "::notice::Skipping PR comment on non-PR event '${GITHUB_EVENT_NAME:-unknown}'."
+          exit 0
+        fi
+        if ! command -v node >/dev/null 2>&1; then
+          echo "::notice::Skipping PR comment because node is unavailable on this runner."
+          exit 0
+        fi
+        node "${ACTION_PATH}/scripts/pr-comment.mjs"
+
+    - name: Fail if tinlab gate failed
+      if: ${{ steps.run.outputs.exit_code != '' && steps.run.outputs.exit_code != '0' }}
+      shell: bash
+      env:
+        TINLAB_EXIT_CODE: ${{ steps.run.outputs.exit_code }}
+        INPUT_MODE: ${{ inputs.mode }}
+      run: |
+        set -euo pipefail
+        echo "::error::tinlab ${INPUT_MODE:-test} failed with exit code ${TINLAB_EXIT_CODE}." >&2
+        exit "${TINLAB_EXIT_CODE}"
