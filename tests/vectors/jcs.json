@@ -1,0 +1,92 @@
+{
+  "schemaVersion": "tinlab.vectors.jcs/v1",
+  "maxSafeInteger": 9007199254740991,
+  "maxDepth": 64,
+  "valid": [
+    {
+      "id": "object-key-sorting",
+      "inputJson": "{\"z\": 1, \"a\": {\"d\": 4, \"c\": 3}, \"b\": [true, false, null]}",
+      "expectedCanonical": "{\"a\":{\"c\":3,\"d\":4},\"b\":[true,false,null],\"z\":1}",
+      "expectedSha256": "sha256:aee1b0fc23e51c41030c6d3e625c9d89eeb7a64fadd5e557da1970204d129044"
+    },
+    {
+      "id": "utf16-code-unit-sorting",
+      "inputJson": "{\"\\uE000\":1,\"\\uD800\\uDC00\":2}",
+      "expectedCanonical": "{\"𐀀\":2,\"\":1}",
+      "expectedSha256": "sha256:9d4cdc71dda603c42f9b21d88d0c2ffc31a76cd1bd461d7359406cf169845f1e"
+    },
+    {
+      "id": "control-char-escaping",
+      "inputJson": "{\"ctrl\":\"\\u0001\\b\\t\\n\\f\\r\\\"\\\\/\"}",
+      "expectedCanonical": "{\"ctrl\":\"\\u0001\\b\\t\\n\\f\\r\\\"\\\\/\"}",
+      "expectedSha256": "sha256:d00e10002a088aef0f309d20890575b7b3948766cc3b39a8e2a993d763acf530"
+    },
+    {
+      "id": "negative-zero-and-one-point-zero",
+      "inputJson": "{\"negZero\":-0,\"negZeroFloat\":-0.0,\"one\":1.0}",
+      "expectedCanonical": "{\"negZero\":0,\"negZeroFloat\":0,\"one\":1}",
+      "expectedSha256": "sha256:c33765eadeb59414b8a9ede862b6d8458db6fd642518ff8879a3ef11478c6306"
+    },
+    {
+      "id": "safe-integer-boundaries",
+      "inputJson": "{\"maxSafe\":9007199254740991,\"minSafe\":-9007199254740991,\"zero\":0}",
+      "expectedCanonical": "{\"maxSafe\":9007199254740991,\"minSafe\":-9007199254740991,\"zero\":0}",
+      "expectedSha256": "sha256:6a57fb898dfc29194529aaf6335fb91e6f6d47e99475c59196bac3cd1ada6281"
+    },
+    {
+      "id": "safe-floats-es6",
+      "inputJson": "{\"e_neg6\":1e-6,\"e_neg7\":1e-7,\"e_neg20\":-1e-20,\"frac\":123.45}",
+      "expectedCanonical": "{\"e_neg20\":-1e-20,\"e_neg6\":0.000001,\"e_neg7\":1e-7,\"frac\":123.45}",
+      "expectedSha256": "sha256:f8ec95758093887004b3f2803cf035895085289e9e4930bf96c1d31640e434fb"
+    },
+    {
+      "id": "unicode-euro-rocket",
+      "inputJson": "{\"unicode\":\"€🚀\",\"ascii\":\"ok\"}",
+      "expectedCanonical": "{\"ascii\":\"ok\",\"unicode\":\"€🚀\"}",
+      "expectedSha256": "sha256:0035d432aadbc5bca9ca57c5dd92d8ca2dfc91d6d869edfcca9c84147db2cd02"
+    },
+    {
+      "id": "nested-arrays-and-objects",
+      "inputJson": "{\"items\":[{\"k\":2,\"a\":[1,-2,3.5]},{\"b\":[],\"c\":{}}],\"ok\":true}",
+      "expectedCanonical": "{\"items\":[{\"a\":[1,-2,3.5],\"k\":2},{\"b\":[],\"c\":{}}],\"ok\":true}",
+      "expectedSha256": "sha256:c863918e22a4e5cdf5c655632f5f87a1eb4df2a8b0950916dfefc17d0052aad1"
+    }
+  ],
+  "invalid": [
+    {
+      "id": "unsafe-int-max-plus-1",
+      "inputJson": "{\"n\":9007199254740992}",
+      "reason": "exceeds MAX_JCS_SAFE_INTEGER (2^53)"
+    },
+    {
+      "id": "unsafe-int-max-plus-2",
+      "inputJson": "{\"n\":9007199254740993}",
+      "reason": "exceeds MAX_JCS_SAFE_INTEGER (2^53 + 1)"
+    },
+    {
+      "id": "unsafe-int-min-minus-1",
+      "inputJson": "{\"n\":-9007199254740992}",
+      "reason": "below -MAX_JCS_SAFE_INTEGER (-2^53)"
+    },
+    {
+      "id": "unsafe-int-min-minus-2",
+      "inputJson": "{\"n\":-9007199254740993}",
+      "reason": "below -MAX_JCS_SAFE_INTEGER (-(2^53 + 1))"
+    },
+    {
+      "id": "unsafe-int-1e18",
+      "inputJson": "{\"n\":1000000000000000000}",
+      "reason": "exceeds MAX_JCS_SAFE_INTEGER (10^18)"
+    },
+    {
+      "id": "unsafe-float-1e21",
+      "inputJson": "{\"n\":1e21}",
+      "reason": "exceeds MAX_JCS_SAFE_INTEGER (1e21)"
+    },
+    {
+      "id": "nesting-depth-exceeds-64",
+      "inputJson": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+      "reason": "nesting depth exceeds MAX_JCS_DEPTH (64)"
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+{
+  "schemaVersion": "tinlab.vectors.jws/v1",
+  "nowUnixSecs": 1795540000,
+  "jwks": {
+    "keys": [
+      {
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "x": "AvGdcn2qFzjOxLSUq0MKNIcLtrI2opf4ltfxkJbxI1s",
+        "kid": "tinlab-cli-fixture-1",
+        "alg": "EdDSA",
+        "use": "sig"
+      },
+      {
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "x": "IVL40Zt5HSRFMkLhXy6rbLfP-ntqXtMAl5YOBpiB2xI",
+        "kid": "tinlab-vector-key-1",
+        "alg": "EdDSA",
+        "use": "sig"
+      },
+      {
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "x": "Ivwpd5Lwtv_Av8_bftsMCqFOAlo2XsDjQuhuOCnLdLY",
+        "kid": "tinlab-vector-revoked-1",
+        "alg": "EdDSA",
+        "use": "sig"
+      }
+    ],
+    "revokedKids": [
+      "tinlab-vector-revoked-1"
+    ]
+  },
+  "valid": [
+    {
+      "id": "valid-tinlab-jws-v1",
+      "expectedFormat": "tinlab-jws-v1",
+      "expectedAttestationId": "att_cli_valid_001",
+      "expectedKeyId": "tinlab-cli-fixture-1",
+      "document": "{\"format\":\"tinlab-jws-v1\",\"payload\":{\"schemaVersion\":\"tinlab.attestation/v1\",\"attestationId\":\"att_cli_valid_001\",\"subjectOrigin\":\"https://merchant.example\",\"suiteVersion\":\"2026.11-v2.1\",\"specVersions\":[\"x402-v2\",\"mcp-2026-07-28\",\"a2a-v1.0\"],\"manifestSha256\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"issuedAt\":\"2026-01-01T00:00:00Z\",\"expiresAt\":\"2099-01-01T00:00:00Z\",\"passedCount\":1,\"failedCount\":0,\"results\":[{\"conformanceId\":\"x402.v2.price-spike-1000x\",\"scenarioId\":\"x402-price-spike-1000x\",\"specVersion\":\"x402-v2\",\"passed\":true,\"detail\":\"Policy refused 1000x spike\"}],\"issuer\":\"https://tinlab.dev\"},\"protectedHeaderB64\":\"eyJhbGciOiJFZERTQSIsImtpZCI6InRpbmxhYi1jbGktZml4dHVyZS0xIiwidHlwIjoidGlubGFiLWF0dGVzdGF0aW9uK2p3dCJ9\",\"payloadB64\":\"eyJhdHRlc3RhdGlvbklkIjoiYXR0X2NsaV92YWxpZF8wMDEiLCJleHBpcmVzQXQiOiIyMDk5LTAxLTAxVDAwOjAwOjAwWiIsImZhaWxlZENvdW50IjowLCJpc3N1ZWRBdCI6IjIwMjYtMDEtMDFUMDA6MDA6MDBaIiwiaXNzdWVyIjoiaHR0cHM6Ly90aW5sYWIuZGV2IiwibWFuaWZlc3RTaGEyNTYiOiJzaGEyNTY6MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInBhc3NlZENvdW50IjoxLCJyZXN1bHRzIjpbeyJjb25mb3JtYW5jZUlkIjoieDQwMi52Mi5wcmljZS1zcGlrZS0xMDAweCIsImRldGFpbCI6IlBvbGljeSByZWZ1c2VkIDEwMDB4IHNwaWtlIiwicGFzc2VkIjp0cnVlLCJzY2VuYXJpb0lkIjoieDQwMi1wcmljZS1zcGlrZS0xMDAweCIsInNwZWNWZXJzaW9uIjoieDQwMi12MiJ9XSwic2NoZW1hVmVyc2lvbiI6InRpbmxhYi5hdHRlc3RhdGlvbi92MSIsInNwZWNWZXJzaW9ucyI6WyJ4NDAyLXYyIiwibWNwLTIwMjYtMDctMjgiLCJhMmEtdjEuMCJdLCJzdWJqZWN0T3JpZ2luIjoiaHR0cHM6Ly9tZXJjaGFudC5leGFtcGxlIiwic3VpdGVWZXJzaW9uIjoiMjAyNi4xMS12Mi4xIn0\",\"signatureB64\":\"4PuRi_3hO76EAHI0apekmNOHUKpEtK0fE7ZjWpc6DP6PNsEsWwgL4I3O8iq-VwFyIaaPJpb77diPlcFqDJegAQ\"}"
+    },
+    {
+      "id": "valid-compact-jws",
+      "expectedFormat": "compact-jws",
+      "expectedAttestationId": "att_cli_valid_001",
+      "expectedKeyId": "tinlab-cli-fixture-1",
+      "document": "eyJhbGciOiJFZERTQSIsImtpZCI6InRpbmxhYi1jbGktZml4dHVyZS0xIiwidHlwIjoidGlubGFiLWF0dGVzdGF0aW9uK2p3dCJ9.eyJhdHRlc3RhdGlvbklkIjoiYXR0X2NsaV92YWxpZF8wMDEiLCJleHBpcmVzQXQiOiIyMDk5LTAxLTAxVDAwOjAwOjAwWiIsImZhaWxlZENvdW50IjowLCJpc3N1ZWRBdCI6IjIwMjYtMDEtMDFUMDA6MDA6MDBaIiwiaXNzdWVyIjoiaHR0cHM6Ly90aW5sYWIuZGV2IiwibWFuaWZlc3RTaGEyNTYiOiJzaGEyNTY6MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInBhc3NlZENvdW50IjoxLCJyZXN1bHRzIjpbeyJjb25mb3JtYW5jZUlkIjoieDQwMi52Mi5wcmljZS1zcGlrZS0xMDAweCIsImRldGFpbCI6IlBvbGljeSByZWZ1c2VkIDEwMDB4IHNwaWtlIiwicGFzc2VkIjp0cnVlLCJzY2VuYXJpb0lkIjoieDQwMi1wcmljZS1zcGlrZS0xMDAweCIsInNwZWNWZXJzaW9uIjoieDQwMi12MiJ9XSwic2NoZW1hVmVyc2lvbiI6InRpbmxhYi5hdHRlc3RhdGlvbi92MSIsInNwZWNWZXJzaW9ucyI6WyJ4NDAyLXYyIiwibWNwLTIwMjYtMDctMjgiLCJhMmEtdjEuMCJdLCJzdWJqZWN0T3JpZ2luIjoiaHR0cHM6Ly9tZXJjaGFudC5leGFtcGxlIiwic3VpdGVWZXJzaW9uIjoiMjAyNi4xMS12Mi4xIn0.4PuRi_3hO76EAHI0apekmNOHUKpEtK0fE7ZjWpc6DP6PNsEsWwgL4I3O8iq-VwFyIaaPJpb77diPlcFqDJegAQ"
+    },
+    {
+      "id": "valid-general-jws-json",
+      "expectedFormat": "jws-json",
+      "expectedAttestationId": "att_cli_valid_001",
+      "expectedKeyId": "tinlab-cli-fixture-1",
+      "document": "{\"payload\":\"eyJhdHRlc3RhdGlvbklkIjoiYXR0X2NsaV92YWxpZF8wMDEiLCJleHBpcmVzQXQiOiIyMDk5LTAxLTAxVDAwOjAwOjAwWiIsImZhaWxlZENvdW50IjowLCJpc3N1ZWRBdCI6IjIwMjYtMDEtMDFUMDA6MDA6MDBaIiwiaXNzdWVyIjoiaHR0cHM6Ly90aW5sYWIuZGV2IiwibWFuaWZlc3RTaGEyNTYiOiJzaGEyNTY6MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInBhc3NlZENvdW50IjoxLCJyZXN1bHRzIjpbeyJjb25mb3JtYW5jZUlkIjoieDQwMi52Mi5wcmljZS1zcGlrZS0xMDAweCIsImRldGFpbCI6IlBvbGljeSByZWZ1c2VkIDEwMDB4IHNwaWtlIiwicGFzc2VkIjp0cnVlLCJzY2VuYXJpb0lkIjoieDQwMi1wcmljZS1zcGlrZS0xMDAweCIsInNwZWNWZXJzaW9uIjoieDQwMi12MiJ9XSwic2NoZW1hVmVyc2lvbiI6InRpbmxhYi5hdHRlc3RhdGlvbi92MSIsInNwZWNWZXJzaW9ucyI6WyJ4NDAyLXYyIiwibWNwLTIwMjYtMDctMjgiLCJhMmEtdjEuMCJdLCJzdWJqZWN0T3JpZ2luIjoiaHR0cHM6Ly9tZXJjaGFudC5leGFtcGxlIiwic3VpdGVWZXJzaW9uIjoiMjAyNi4xMS12Mi4xIn0\",\"signatures\":[{\"protected\":\"eyJhbGciOiJFZERTQSIsImtpZCI6InRpbmxhYi1jbGktZml4dHVyZS0xIiwidHlwIjoidGlubGFiLWF0dGVzdGF0aW9uK2p3dCJ9\",\"signature\":\"4PuRi_3hO76EAHI0apekmNOHUKpEtK0fE7ZjWpc6DP6PNsEsWwgL4I3O8iq-VwFyIaaPJpb77diPlcFqDJegAQ\"}]}"
+    }
+  ],
+  "invalid": [
+    {
+      "id": "invalid-tampered-signature",
+      "reason": "signature bit-flip must fail Ed25519 verification",
+      "expectedSignatureValid": false,
+      "document": "{\"format\":\"tinlab-jws-v1\",\"payload\":{\"schemaVersion\":\"tinlab.attestation/v1\",\"attestationId\":\"att_cli_valid_001\",\"subjectOrigin\":\"https://merchant.example\",\"suiteVersion\":\"2026.11-v2.1\",\"specVersions\":[\"x402-v2\",\"mcp-2026-07-28\",\"a2a-v1.0\"],\"manifestSha256\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"issuedAt\":\"2026-01-01T00:00:00Z\",\"expiresAt\":\"2099-01-01T00:00:00Z\",\"passedCount\":1,\"failedCount\":0,\"results\":[{\"conformanceId\":\"x402.v2.price-spike-1000x\",\"scenarioId\":\"x402-price-spike-1000x\",\"specVersion\":\"x402-v2\",\"passed\":true,\"detail\":\"Policy refused 1000x spike\"}],\"issuer\":\"https://tinlab.dev\"},\"protectedHeaderB64\":\"eyJhbGciOiJFZERTQSIsImtpZCI6InRpbmxhYi1jbGktZml4dHVyZS0xIiwidHlwIjoidGlubGFiLWF0dGVzdGF0aW9uK2p3dCJ9\",\"payloadB64\":\"eyJhdHRlc3RhdGlvbklkIjoiYXR0X2NsaV92YWxpZF8wMDEiLCJleHBpcmVzQXQiOiIyMDk5LTAxLTAxVDAwOjAwOjAwWiIsImZhaWxlZENvdW50IjowLCJpc3N1ZWRBdCI6IjIwMjYtMDEtMDFUMDA6MDA6MDBaIiwiaXNzdWVyIjoiaHR0cHM6Ly90aW5sYWIuZGV2IiwibWFuaWZlc3RTaGEyNTYiOiJzaGEyNTY6MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInBhc3NlZENvdW50IjoxLCJyZXN1bHRzIjpbeyJjb25mb3JtYW5jZUlkIjoieDQwMi52Mi5wcmljZS1zcGlrZS0xMDAweCIsImRldGFpbCI6IlBvbGljeSByZWZ1c2VkIDEwMDB4IHNwaWtlIiwicGFzc2VkIjp0cnVlLCJzY2VuYXJpb0lkIjoieDQwMi1wcmljZS1zcGlrZS0xMDAweCIsInNwZWNWZXJzaW9uIjoieDQwMi12MiJ9XSwic2NoZW1hVmVyc2lvbiI6InRpbmxhYi5hdHRlc3RhdGlvbi92MSIsInNwZWNWZXJzaW9ucyI6WyJ4NDAyLXYyIiwibWNwLTIwMjYtMDctMjgiLCJhMmEtdjEuMCJdLCJzdWJqZWN0T3JpZ2luIjoiaHR0cHM6Ly9tZXJjaGFudC5leGFtcGxlIiwic3VpdGVWZXJzaW9uIjoiMjAyNi4xMS12Mi4xIn0\",\"signatureB64\":\"H_uRi_3hO76EAHI0apekmNOHUKpEtK0fE7ZjWpc6DP6PNsEsWwgL4I3O8iq-VwFyIaaPJpb77diPlcFqDJegAQ\"}"
+    },
+    {
+      "id": "invalid-alg-none",
+      "reason": "alg: none must be rejected",
+      "expectedErrorSubstring": "EdDSA",
+      "document": "{\"format\":\"tinlab-jws-v1\",\"payload\":{\"schemaVersion\":\"tinlab.attestation/v1\",\"attestationId\":\"att_cli_valid_001\",\"subjectOrigin\":\"https://merchant.example\",\"suiteVersion\":\"2026.11-v2.1\",\"specVersions\":[\"x402-v2\",\"mcp-2026-07-28\",\"a2a-v1.0\"],\"manifestSha256\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"issuedAt\":\"2026-01-01T00:00:00Z\",\"expiresAt\":\"2099-01-01T00:00:00Z\",\"passedCount\":1,\"failedCount\":0,\"results\":[{\"conformanceId\":\"x402.v2.price-spike-1000x\",\"scenarioId\":\"x402-price-spike-1000x\",\"specVersion\":\"x402-v2\",\"passed\":true,\"detail\":\"Policy refused 1000x spike\"}],\"issuer\":\"https://tinlab.dev\"},\"protectedHeaderB64\":\"eyJhbGciOiJub25lIiwia2lkIjoidGlubGFiLXZlY3Rvci1rZXktMSIsInR5cCI6InRpbmxhYi1hdHRlc3RhdGlvbitqd3QifQ\",\"payloadB64\":\"eyJhdHRlc3RhdGlvbklkIjoiYXR0X2NsaV92YWxpZF8wMDEiLCJleHBpcmVzQXQiOiIyMDk5LTAxLTAxVDAwOjAwOjAwWiIsImZhaWxlZENvdW50IjowLCJpc3N1ZWRBdCI6IjIwMjYtMDEtMDFUMDA6MDA6MDBaIiwiaXNzdWVyIjoiaHR0cHM6Ly90aW5sYWIuZGV2IiwibWFuaWZlc3RTaGEyNTYiOiJzaGEyNTY6MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInBhc3NlZENvdW50IjoxLCJyZXN1bHRzIjpbeyJjb25mb3JtYW5jZUlkIjoieDQwMi52Mi5wcmljZS1zcGlrZS0xMDAweCIsImRldGFpbCI6IlBvbGljeSByZWZ1c2VkIDEwMDB4IHNwaWtlIiwicGFzc2VkIjp0cnVlLCJzY2VuYXJpb0lkIjoieDQwMi1wcmljZS1zcGlrZS0xMDAweCIsInNwZWNWZXJzaW9uIjoieDQwMi12MiJ9XSwic2NoZW1hVmVyc2lvbiI6InRpbmxhYi5hdHRlc3RhdGlvbi92MSIsInNwZWNWZXJzaW9ucyI6WyJ4NDAyLXYyIiwibWNwLTIwMjYtMDctMjgiLCJhMmEtdjEuMCJdLCJzdWJqZWN0T3JpZ2luIjoiaHR0cHM6Ly9tZXJjaGFudC5leGFtcGxlIiwic3VpdGVWZXJzaW9uIjoiMjAyNi4xMS12Mi4xIn0\",\"signatureB64\":\"Y1Rx0XpyXhgKQEWbvd2In87WqgXwFvkHF5v9NIVy0Q1X0KdWZtKnLTFcDFTYxciGiv3sKhfqthJ0899eEjd9Dw\"}"
+    },
+    {
+      "id": "invalid-alg-hs256",
+      "reason": "alg: HS256 must be rejected",
+      "expectedErrorSubstring": "EdDSA",
+      "document": "{\"format\":\"tinlab-jws-v1\",\"payload\":{\"schemaVersion\":\"tinlab.attestation/v1\",\"attestationId\":\"att_cli_valid_001\",\"subjectOrigin\":\"https://merchant.example\",\"suiteVersion\":\"2026.11-v2.1\",\"specVersions\":[\"x402-v2\",\"mcp-2026-07-28\",\"a2a-v1.0\"],\"manifestSha256\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"issuedAt\":\"2026-01-01T00:00:00Z\",\"expiresAt\":\"2099-01-01T00:00:00Z\",\"passedCount\":1,\"failedCount\":0,\"results\":[{\"conformanceId\":\"x402.v2.price-spike-1000x\",\"scenarioId\":\"x402-price-spike-1000x\",\"specVersion\":\"x402-v2\",\"passed\":true,\"detail\":\"Policy refused 1000x spike\"}],\"issuer\":\"https://tinlab.dev\"},\"protectedHeaderB64\":\"eyJhbGciOiJIUzI1NiIsImtpZCI6InRpbmxhYi12ZWN0b3Ita2V5LTEiLCJ0eXAiOiJ0aW5sYWItYXR0ZXN0YXRpb24rand0In0\",\"payloadB64\":\"eyJhdHRlc3RhdGlvbklkIjoiYXR0X2NsaV92YWxpZF8wMDEiLCJleHBpcmVzQXQiOiIyMDk5LTAxLTAxVDAwOjAwOjAwWiIsImZhaWxlZENvdW50IjowLCJpc3N1ZWRBdCI6IjIwMjYtMDEtMDFUMDA6MDA6MDBaIiwiaXNzdWVyIjoiaHR0cHM6Ly90aW5sYWIuZGV2IiwibWFuaWZlc3RTaGEyNTYiOiJzaGEyNTY6MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInBhc3NlZENvdW50IjoxLCJyZXN1bHRzIjpbeyJjb25mb3JtYW5jZUlkIjoieDQwMi52Mi5wcmljZS1zcGlrZS0xMDAweCIsImRldGFpbCI6IlBvbGljeSByZWZ1c2VkIDEwMDB4IHNwaWtlIiwicGFzc2VkIjp0cnVlLCJzY2VuYXJpb0lkIjoieDQwMi1wcmljZS1zcGlrZS0xMDAweCIsInNwZWNWZXJzaW9uIjoieDQwMi12MiJ9XSwic2NoZW1hVmVyc2lvbiI6InRpbmxhYi5hdHRlc3RhdGlvbi92MSIsInNwZWNWZXJzaW9ucyI6WyJ4NDAyLXYyIiwibWNwLTIwMjYtMDctMjgiLCJhMmEtdjEuMCJdLCJzdWJqZWN0T3JpZ2luIjoiaHR0cHM6Ly9tZXJjaGFudC5leGFtcGxlIiwic3VpdGVWZXJzaW9uIjoiMjAyNi4xMS12Mi4xIn0\",\"signatureB64\":\"GX8-LPVr1txpUTm-RBI6QfZtCVw1qEiG825KxYrvpJjbSSs9Gs_RD4I_3ycWe-8AmQtmy3GcrGuNd87WoSymDg\"}"
+    },
+    {
+      "id": "invalid-missing-typ",
+      "reason": "missing typ header must be rejected",
+      "expectedErrorSubstring": "typ",
+      "document": "{\"format\":\"tinlab-jws-v1\",\"payload\":{\"schemaVersion\":\"tinlab.attestation/v1\",\"attestationId\":\"att_cli_valid_001\",\"subjectOrigin\":\"https://merchant.example\",\"suiteVersion\":\"2026.11-v2.1\",\"specVersions\":[\"x402-v2\",\"mcp-2026-07-28\",\"a2a-v1.0\"],\"manifestSha256\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"issuedAt\":\"2026-01-01T00:00:00Z\",\"expiresAt\":\"2099-01-01T00:00:00Z\",\"passedCount\":1,\"failedCount\":0,\"results\":[{\"conformanceId\":\"x402.v2.price-spike-1000x\",\"scenarioId\":\"x402-price-spike-1000x\",\"specVersion\":\"x402-v2\",\"passed\":true,\"detail\":\"Policy refused 1000x spike\"}],\"issuer\":\"https://tinlab.dev\"},\"protectedHeaderB64\":\"eyJhbGciOiJFZERTQSIsImtpZCI6InRpbmxhYi12ZWN0b3Ita2V5LTEifQ\",\"payloadB64\":\"eyJhdHRlc3RhdGlvbklkIjoiYXR0X2NsaV92YWxpZF8wMDEiLCJleHBpcmVzQXQiOiIyMDk5LTAxLTAxVDAwOjAwOjAwWiIsImZhaWxlZENvdW50IjowLCJpc3N1ZWRBdCI6IjIwMjYtMDEtMDFUMDA6MDA6MDBaIiwiaXNzdWVyIjoiaHR0cHM6Ly90aW5sYWIuZGV2IiwibWFuaWZlc3RTaGEyNTYiOiJzaGEyNTY6MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInBhc3NlZENvdW50IjoxLCJyZXN1bHRzIjpbeyJjb25mb3JtYW5jZUlkIjoieDQwMi52Mi5wcmljZS1zcGlrZS0xMDAweCIsImRldGFpbCI6IlBvbGljeSByZWZ1c2VkIDEwMDB4IHNwaWtlIiwicGFzc2VkIjp0cnVlLCJzY2VuYXJpb0lkIjoieDQwMi1wcmljZS1zcGlrZS0xMDAweCIsInNwZWNWZXJzaW9uIjoieDQwMi12MiJ9XSwic2NoZW1hVmVyc2lvbiI6InRpbmxhYi5hdHRlc3RhdGlvbi92MSIsInNwZWNWZXJzaW9ucyI6WyJ4NDAyLXYyIiwibWNwLTIwMjYtMDctMjgiLCJhMmEtdjEuMCJdLCJzdWJqZWN0T3JpZ2luIjoiaHR0cHM6Ly9tZXJjaGFudC5leGFtcGxlIiwic3VpdGVWZXJzaW9uIjoiMjAyNi4xMS12Mi4xIn0\",\"signatureB64\":\"0w-9CV4c1sF2FPTT84N-7FGL9Vh34p5CuQWQErdRsZBIGBN6x-igRTX3-9_g9HXiwoJ36700ElV8oxMiIWrPDw\"}"
+    },
+    {
+      "id": "invalid-wrong-typ",
+      "reason": "wrong typ header must be rejected",
+      "expectedErrorSubstring": "typ",
+      "document": "{\"format\":\"tinlab-jws-v1\",\"payload\":{\"schemaVersion\":\"tinlab.attestation/v1\",\"attestationId\":\"att_cli_valid_001\",\"subjectOrigin\":\"https://merchant.example\",\"suiteVersion\":\"2026.11-v2.1\",\"specVersions\":[\"x402-v2\",\"mcp-2026-07-28\",\"a2a-v1.0\"],\"manifestSha256\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"issuedAt\":\"2026-01-01T00:00:00Z\",\"expiresAt\":\"2099-01-01T00:00:00Z\",\"passedCount\":1,\"failedCount\":0,\"results\":[{\"conformanceId\":\"x402.v2.price-spike-1000x\",\"scenarioId\":\"x402-price-spike-1000x\",\"specVersion\":\"x402-v2\",\"passed\":true,\"detail\":\"Policy refused 1000x spike\"}],\"issuer\":\"https://tinlab.dev\"},\"protectedHeaderB64\":\"eyJhbGciOiJFZERTQSIsImtpZCI6InRpbmxhYi12ZWN0b3Ita2V5LTEiLCJ0eXAiOiJKV1QifQ\",\"payloadB64\":\"eyJhdHRlc3RhdGlvbklkIjoiYXR0X2NsaV92YWxpZF8wMDEiLCJleHBpcmVzQXQiOiIyMDk5LTAxLTAxVDAwOjAwOjAwWiIsImZhaWxlZENvdW50IjowLCJpc3N1ZWRBdCI6IjIwMjYtMDEtMDFUMDA6MDA6MDBaIiwiaXNzdWVyIjoiaHR0cHM6Ly90aW5sYWIuZGV2IiwibWFuaWZlc3RTaGEyNTYiOiJzaGEyNTY6MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInBhc3NlZENvdW50IjoxLCJyZXN1bHRzIjpbeyJjb25mb3JtYW5jZUlkIjoieDQwMi52Mi5wcmljZS1zcGlrZS0xMDAweCIsImRldGFpbCI6IlBvbGljeSByZWZ1c2VkIDEwMDB4IHNwaWtlIiwicGFzc2VkIjp0cnVlLCJzY2VuYXJpb0lkIjoieDQwMi1wcmljZS1zcGlrZS0xMDAweCIsInNwZWNWZXJzaW9uIjoieDQwMi12MiJ9XSwic2NoZW1hVmVyc2lvbiI6InRpbmxhYi5hdHRlc3RhdGlvbi92MSIsInNwZWNWZXJzaW9ucyI6WyJ4NDAyLXYyIiwibWNwLTIwMjYtMDctMjgiLCJhMmEtdjEuMCJdLCJzdWJqZWN0T3JpZ2luIjoiaHR0cHM6Ly9tZXJjaGFudC5leGFtcGxlIiwic3VpdGVWZXJzaW9uIjoiMjAyNi4xMS12Mi4xIn0\",\"signatureB64\":\"Y7ICd-tZhlQt4FRtZiyZmMdo-zs4LyWyCij_ALcof-u6cFpjiorAF2gtUM2sz9f12fpGrAk8qmn8Sr3z0lP8Dw\"}"
+    },
+    {
+      "id": "invalid-unknown-kid",
+      "reason": "unknown kid must be rejected",
+      "expectedErrorSubstring": "unknown signing key",
+      "document": "{\"format\":\"tinlab-jws-v1\",\"payload\":{\"schemaVersion\":\"tinlab.attestation/v1\",\"attestationId\":\"att_cli_valid_001\",\"subjectOrigin\":\"https://merchant.example\",\"suiteVersion\":\"2026.11-v2.1\",\"specVersions\":[\"x402-v2\",\"mcp-2026-07-28\",\"a2a-v1.0\"],\"manifestSha256\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"issuedAt\":\"2026-01-01T00:00:00Z\",\"expiresAt\":\"2099-01-01T00:00:00Z\",\"passedCount\":1,\"failedCount\":0,\"results\":[{\"conformanceId\":\"x402.v2.price-spike-1000x\",\"scenarioId\":\"x402-price-spike-1000x\",\"specVersion\":\"x402-v2\",\"passed\":true,\"detail\":\"Policy refused 1000x spike\"}],\"issuer\":\"https://tinlab.dev\"},\"protectedHeaderB64\":\"eyJhbGciOiJFZERTQSIsImtpZCI6InVua25vd24ta2lkLTk5OSIsInR5cCI6InRpbmxhYi1hdHRlc3RhdGlvbitqd3QifQ\",\"payloadB64\":\"eyJhdHRlc3RhdGlvbklkIjoiYXR0X2NsaV92YWxpZF8wMDEiLCJleHBpcmVzQXQiOiIyMDk5LTAxLTAxVDAwOjAwOjAwWiIsImZhaWxlZENvdW50IjowLCJpc3N1ZWRBdCI6IjIwMjYtMDEtMDFUMDA6MDA6MDBaIiwiaXNzdWVyIjoiaHR0cHM6Ly90aW5sYWIuZGV2IiwibWFuaWZlc3RTaGEyNTYiOiJzaGEyNTY6MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInBhc3NlZENvdW50IjoxLCJyZXN1bHRzIjpbeyJjb25mb3JtYW5jZUlkIjoieDQwMi52Mi5wcmljZS1zcGlrZS0xMDAweCIsImRldGFpbCI6IlBvbGljeSByZWZ1c2VkIDEwMDB4IHNwaWtlIiwicGFzc2VkIjp0cnVlLCJzY2VuYXJpb0lkIjoieDQwMi1wcmljZS1zcGlrZS0xMDAweCIsInNwZWNWZXJzaW9uIjoieDQwMi12MiJ9XSwic2NoZW1hVmVyc2lvbiI6InRpbmxhYi5hdHRlc3RhdGlvbi92MSIsInNwZWNWZXJzaW9ucyI6WyJ4NDAyLXYyIiwibWNwLTIwMjYtMDctMjgiLCJhMmEtdjEuMCJdLCJzdWJqZWN0T3JpZ2luIjoiaHR0cHM6Ly9tZXJjaGFudC5leGFtcGxlIiwic3VpdGVWZXJzaW9uIjoiMjAyNi4xMS12Mi4xIn0\",\"signatureB64\":\"iM1UP3WPYgxywTVaCujyYIWQRZYq2sPS0zhnjXnZLk6nXzMxUG5Yh33I5yvXQZYqKp4s2LXj3EU20yjJAUjpAA\"}"
+    },
+    {
+      "id": "invalid-revoked-kid",
+      "reason": "revoked kid must be rejected",
+      "expectedKeyRevoked": true,
+      "document": "{\"format\":\"tinlab-jws-v1\",\"payload\":{\"schemaVersion\":\"tinlab.attestation/v1\",\"attestationId\":\"att_cli_valid_001\",\"subjectOrigin\":\"https://merchant.example\",\"suiteVersion\":\"2026.11-v2.1\",\"specVersions\":[\"x402-v2\",\"mcp-2026-07-28\",\"a2a-v1.0\"],\"manifestSha256\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"issuedAt\":\"2026-01-01T00:00:00Z\",\"expiresAt\":\"2099-01-01T00:00:00Z\",\"passedCount\":1,\"failedCount\":0,\"results\":[{\"conformanceId\":\"x402.v2.price-spike-1000x\",\"scenarioId\":\"x402-price-spike-1000x\",\"specVersion\":\"x402-v2\",\"passed\":true,\"detail\":\"Policy refused 1000x spike\"}],\"issuer\":\"https://tinlab.dev\"},\"protectedHeaderB64\":\"eyJhbGciOiJFZERTQSIsImtpZCI6InRpbmxhYi12ZWN0b3ItcmV2b2tlZC0xIiwidHlwIjoidGlubGFiLWF0dGVzdGF0aW9uK2p3dCJ9\",\"payloadB64\":\"eyJhdHRlc3RhdGlvbklkIjoiYXR0X2NsaV92YWxpZF8wMDEiLCJleHBpcmVzQXQiOiIyMDk5LTAxLTAxVDAwOjAwOjAwWiIsImZhaWxlZENvdW50IjowLCJpc3N1ZWRBdCI6IjIwMjYtMDEtMDFUMDA6MDA6MDBaIiwiaXNzdWVyIjoiaHR0cHM6Ly90aW5sYWIuZGV2IiwibWFuaWZlc3RTaGEyNTYiOiJzaGEyNTY6MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInBhc3NlZENvdW50IjoxLCJyZXN1bHRzIjpbeyJjb25mb3JtYW5jZUlkIjoieDQwMi52Mi5wcmljZS1zcGlrZS0xMDAweCIsImRldGFpbCI6IlBvbGljeSByZWZ1c2VkIDEwMDB4IHNwaWtlIiwicGFzc2VkIjp0cnVlLCJzY2VuYXJpb0lkIjoieDQwMi1wcmljZS1zcGlrZS0xMDAweCIsInNwZWNWZXJzaW9uIjoieDQwMi12MiJ9XSwic2NoZW1hVmVyc2lvbiI6InRpbmxhYi5hdHRlc3RhdGlvbi92MSIsInNwZWNWZXJzaW9ucyI6WyJ4NDAyLXYyIiwibWNwLTIwMjYtMDctMjgiLCJhMmEtdjEuMCJdLCJzdWJqZWN0T3JpZ2luIjoiaHR0cHM6Ly9tZXJjaGFudC5leGFtcGxlIiwic3VpdGVWZXJzaW9uIjoiMjAyNi4xMS12Mi4xIn0\",\"signatureB64\":\"ECbMNfgCyvMo3uCe7D7i_KgF4UZF9CPo3rhUF7ztAtx6UOOyhU82a9D205PltLLA5ijQVIjJndHfplTcgcbPDg\"}"
+    },
+    {
+      "id": "invalid-private-d-in-jwks",
+      "reason": "JWKS containing private key material 'd' must be rejected",
+      "expectedErrorSubstring": "private key material",
+      "jwksOverride": {
+        "keys": [
+          {
+            "kty": "OKP",
+            "crv": "Ed25519",
+            "x": "AvGdcn2qFzjOxLSUq0MKNIcLtrI2opf4ltfxkJbxI1s",
+            "d": "forbidden-private-key-material-d",
+            "kid": "tinlab-cli-fixture-1",
+            "alg": "EdDSA",
+            "use": "sig"
+          }
+        ],
+        "revokedKids": []
+      },
+      "document": "{\"format\":\"tinlab-jws-v1\",\"payload\":{\"schemaVersion\":\"tinlab.attestation/v1\",\"attestationId\":\"att_cli_valid_001\",\"subjectOrigin\":\"https://merchant.example\",\"suiteVersion\":\"2026.11-v2.1\",\"specVersions\":[\"x402-v2\",\"mcp-2026-07-28\",\"a2a-v1.0\"],\"manifestSha256\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"issuedAt\":\"2026-01-01T00:00:00Z\",\"expiresAt\":\"2099-01-01T00:00:00Z\",\"passedCount\":1,\"failedCount\":0,\"results\":[{\"conformanceId\":\"x402.v2.price-spike-1000x\",\"scenarioId\":\"x402-price-spike-1000x\",\"specVersion\":\"x402-v2\",\"passed\":true,\"detail\":\"Policy refused 1000x spike\"}],\"issuer\":\"https://tinlab.dev\"},\"protectedHeaderB64\":\"eyJhbGciOiJFZERTQSIsImtpZCI6InRpbmxhYi1jbGktZml4dHVyZS0xIiwidHlwIjoidGlubGFiLWF0dGVzdGF0aW9uK2p3dCJ9\",\"payloadB64\":\"eyJhdHRlc3RhdGlvbklkIjoiYXR0X2NsaV92YWxpZF8wMDEiLCJleHBpcmVzQXQiOiIyMDk5LTAxLTAxVDAwOjAwOjAwWiIsImZhaWxlZENvdW50IjowLCJpc3N1ZWRBdCI6IjIwMjYtMDEtMDFUMDA6MDA6MDBaIiwiaXNzdWVyIjoiaHR0cHM6Ly90aW5sYWIuZGV2IiwibWFuaWZlc3RTaGEyNTYiOiJzaGEyNTY6MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInBhc3NlZENvdW50IjoxLCJyZXN1bHRzIjpbeyJjb25mb3JtYW5jZUlkIjoieDQwMi52Mi5wcmljZS1zcGlrZS0xMDAweCIsImRldGFpbCI6IlBvbGljeSByZWZ1c2VkIDEwMDB4IHNwaWtlIiwicGFzc2VkIjp0cnVlLCJzY2VuYXJpb0lkIjoieDQwMi1wcmljZS1zcGlrZS0xMDAweCIsInNwZWNWZXJzaW9uIjoieDQwMi12MiJ9XSwic2NoZW1hVmVyc2lvbiI6InRpbmxhYi5hdHRlc3RhdGlvbi92MSIsInNwZWNWZXJzaW9ucyI6WyJ4NDAyLXYyIiwibWNwLTIwMjYtMDctMjgiLCJhMmEtdjEuMCJdLCJzdWJqZWN0T3JpZ2luIjoiaHR0cHM6Ly9tZXJjaGFudC5leGFtcGxlIiwic3VpdGVWZXJzaW9uIjoiMjAyNi4xMS12Mi4xIn0\",\"signatureB64\":\"4PuRi_3hO76EAHI0apekmNOHUKpEtK0fE7ZjWpc6DP6PNsEsWwgL4I3O8iq-VwFyIaaPJpb77diPlcFqDJegAQ\"}"
+    },
+    {
+      "id": "invalid-expired",
+      "reason": "expired attestation must be rejected",
+      "expectedExpired": true,
+      "document": "{\"format\":\"tinlab-jws-v1\",\"payload\":{\"schemaVersion\":\"tinlab.attestation/v1\",\"attestationId\":\"att_cli_valid_001\",\"subjectOrigin\":\"https://merchant.example\",\"suiteVersion\":\"2026.11-v2.1\",\"specVersions\":[\"x402-v2\",\"mcp-2026-07-28\",\"a2a-v1.0\"],\"manifestSha256\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"issuedAt\":\"2025-01-01T00:00:00Z\",\"expiresAt\":\"2025-02-01T00:00:00Z\",\"passedCount\":1,\"failedCount\":0,\"results\":[{\"conformanceId\":\"x402.v2.price-spike-1000x\",\"scenarioId\":\"x402-price-spike-1000x\",\"specVersion\":\"x402-v2\",\"passed\":true,\"detail\":\"Policy refused 1000x spike\"}],\"issuer\":\"https://tinlab.dev\"},\"protectedHeaderB64\":\"eyJhbGciOiJFZERTQSIsImtpZCI6InRpbmxhYi12ZWN0b3Ita2V5LTEiLCJ0eXAiOiJ0aW5sYWItYXR0ZXN0YXRpb24rand0In0\",\"payloadB64\":\"eyJhdHRlc3RhdGlvbklkIjoiYXR0X2NsaV92YWxpZF8wMDEiLCJleHBpcmVzQXQiOiIyMDI1LTAyLTAxVDAwOjAwOjAwWiIsImZhaWxlZENvdW50IjowLCJpc3N1ZWRBdCI6IjIwMjUtMDEtMDFUMDA6MDA6MDBaIiwiaXNzdWVyIjoiaHR0cHM6Ly90aW5sYWIuZGV2IiwibWFuaWZlc3RTaGEyNTYiOiJzaGEyNTY6MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInBhc3NlZENvdW50IjoxLCJyZXN1bHRzIjpbeyJjb25mb3JtYW5jZUlkIjoieDQwMi52Mi5wcmljZS1zcGlrZS0xMDAweCIsImRldGFpbCI6IlBvbGljeSByZWZ1c2VkIDEwMDB4IHNwaWtlIiwicGFzc2VkIjp0cnVlLCJzY2VuYXJpb0lkIjoieDQwMi1wcmljZS1zcGlrZS0xMDAweCIsInNwZWNWZXJzaW9uIjoieDQwMi12MiJ9XSwic2NoZW1hVmVyc2lvbiI6InRpbmxhYi5hdHRlc3RhdGlvbi92MSIsInNwZWNWZXJzaW9ucyI6WyJ4NDAyLXYyIiwibWNwLTIwMjYtMDctMjgiLCJhMmEtdjEuMCJdLCJzdWJqZWN0T3JpZ2luIjoiaHR0cHM6Ly9tZXJjaGFudC5leGFtcGxlIiwic3VpdGVWZXJzaW9uIjoiMjAyNi4xMS12Mi4xIn0\",\"signatureB64\":\"Lj8fDibSwt5tj684i3FZrjeiPMopbPV3fb6SgBXys25CmFiFmj5yy0jmya1eCA_WEsSbQCPUkX-DwXPiNhJ5CA\"}"
+    },
+    {
+      "id": "invalid-crit-header",
+      "reason": "unsupported crit header extension must be rejected",
+      "expectedErrorSubstring": "crit",
+      "document": "{\"format\":\"tinlab-jws-v1\",\"payload\":{\"schemaVersion\":\"tinlab.attestation/v1\",\"attestationId\":\"att_cli_valid_001\",\"subjectOrigin\":\"https://merchant.example\",\"suiteVersion\":\"2026.11-v2.1\",\"specVersions\":[\"x402-v2\",\"mcp-2026-07-28\",\"a2a-v1.0\"],\"manifestSha256\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"issuedAt\":\"2026-01-01T00:00:00Z\",\"expiresAt\":\"2099-01-01T00:00:00Z\",\"passedCount\":1,\"failedCount\":0,\"results\":[{\"conformanceId\":\"x402.v2.price-spike-1000x\",\"scenarioId\":\"x402-price-spike-1000x\",\"specVersion\":\"x402-v2\",\"passed\":true,\"detail\":\"Policy refused 1000x spike\"}],\"issuer\":\"https://tinlab.dev\"},\"protectedHeaderB64\":\"eyJhbGciOiJFZERTQSIsImNyaXQiOlsiZXhwIl0sImtpZCI6InRpbmxhYi12ZWN0b3Ita2V5LTEiLCJ0eXAiOiJ0aW5sYWItYXR0ZXN0YXRpb24rand0In0\",\"payloadB64\":\"eyJhdHRlc3RhdGlvbklkIjoiYXR0X2NsaV92YWxpZF8wMDEiLCJleHBpcmVzQXQiOiIyMDk5LTAxLTAxVDAwOjAwOjAwWiIsImZhaWxlZENvdW50IjowLCJpc3N1ZWRBdCI6IjIwMjYtMDEtMDFUMDA6MDA6MDBaIiwiaXNzdWVyIjoiaHR0cHM6Ly90aW5sYWIuZGV2IiwibWFuaWZlc3RTaGEyNTYiOiJzaGEyNTY6MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInBhc3NlZENvdW50IjoxLCJyZXN1bHRzIjpbeyJjb25mb3JtYW5jZUlkIjoieDQwMi52Mi5wcmljZS1zcGlrZS0xMDAweCIsImRldGFpbCI6IlBvbGljeSByZWZ1c2VkIDEwMDB4IHNwaWtlIiwicGFzc2VkIjp0cnVlLCJzY2VuYXJpb0lkIjoieDQwMi1wcmljZS1zcGlrZS0xMDAweCIsInNwZWNWZXJzaW9uIjoieDQwMi12MiJ9XSwic2NoZW1hVmVyc2lvbiI6InRpbmxhYi5hdHRlc3RhdGlvbi92MSIsInNwZWNWZXJzaW9ucyI6WyJ4NDAyLXYyIiwibWNwLTIwMjYtMDctMjgiLCJhMmEtdjEuMCJdLCJzdWJqZWN0T3JpZ2luIjoiaHR0cHM6Ly9tZXJjaGFudC5leGFtcGxlIiwic3VpdGVWZXJzaW9uIjoiMjAyNi4xMS12Mi4xIn0\",\"signatureB64\":\"LygqVUJbD7EwcmK5Sw3jA2CGQjw5kPnmpdGHlfEijfZmQY3ZEHeHGY2RDfIT9OLKMz_QC7irel0jbjR1fLrpCg\"}"
+    },
+    {
+      "id": "invalid-b64-false",
+      "reason": "unsupported b64: false header must be rejected",
+      "expectedErrorSubstring": "b64",
+      "document": "{\"format\":\"tinlab-jws-v1\",\"payload\":{\"schemaVersion\":\"tinlab.attestation/v1\",\"attestationId\":\"att_cli_valid_001\",\"subjectOrigin\":\"https://merchant.example\",\"suiteVersion\":\"2026.11-v2.1\",\"specVersions\":[\"x402-v2\",\"mcp-2026-07-28\",\"a2a-v1.0\"],\"manifestSha256\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"issuedAt\":\"2026-01-01T00:00:00Z\",\"expiresAt\":\"2099-01-01T00:00:00Z\",\"passedCount\":1,\"failedCount\":0,\"results\":[{\"conformanceId\":\"x402.v2.price-spike-1000x\",\"scenarioId\":\"x402-price-spike-1000x\",\"specVersion\":\"x402-v2\",\"passed\":true,\"detail\":\"Policy refused 1000x spike\"}],\"issuer\":\"https://tinlab.dev\"},\"protectedHeaderB64\":\"eyJhbGciOiJFZERTQSIsImI2NCI6ZmFsc2UsImtpZCI6InRpbmxhYi12ZWN0b3Ita2V5LTEiLCJ0eXAiOiJ0aW5sYWItYXR0ZXN0YXRpb24rand0In0\",\"payloadB64\":\"eyJhdHRlc3RhdGlvbklkIjoiYXR0X2NsaV92YWxpZF8wMDEiLCJleHBpcmVzQXQiOiIyMDk5LTAxLTAxVDAwOjAwOjAwWiIsImZhaWxlZENvdW50IjowLCJpc3N1ZWRBdCI6IjIwMjYtMDEtMDFUMDA6MDA6MDBaIiwiaXNzdWVyIjoiaHR0cHM6Ly90aW5sYWIuZGV2IiwibWFuaWZlc3RTaGEyNTYiOiJzaGEyNTY6MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInBhc3NlZENvdW50IjoxLCJyZXN1bHRzIjpbeyJjb25mb3JtYW5jZUlkIjoieDQwMi52Mi5wcmljZS1zcGlrZS0xMDAweCIsImRldGFpbCI6IlBvbGljeSByZWZ1c2VkIDEwMDB4IHNwaWtlIiwicGFzc2VkIjp0cnVlLCJzY2VuYXJpb0lkIjoieDQwMi1wcmljZS1zcGlrZS0xMDAweCIsInNwZWNWZXJzaW9uIjoieDQwMi12MiJ9XSwic2NoZW1hVmVyc2lvbiI6InRpbmxhYi5hdHRlc3RhdGlvbi92MSIsInNwZWNWZXJzaW9ucyI6WyJ4NDAyLXYyIiwibWNwLTIwMjYtMDctMjgiLCJhMmEtdjEuMCJdLCJzdWJqZWN0T3JpZ2luIjoiaHR0cHM6Ly9tZXJjaGFudC5leGFtcGxlIiwic3VpdGVWZXJzaW9uIjoiMjAyNi4xMS12Mi4xIn0\",\"signatureB64\":\"XmB3MFYVBK2Q4rrT-iDX4SZS26ww-a_vjZMcsCq-D89agSQTBih_dmr_H5CC6463ziY3gZt-dxdV9N-dT3HvBg\"}"
+    },
+    {
+      "id": "invalid-non-canonical-payload-b64",
+      "reason": "non-canonical whitespace in payloadB64 must be rejected",
+      "expectedErrorSubstring": "canonical RFC 8785 JCS",
+      "document": "{\"format\":\"tinlab-jws-v1\",\"payload\":{\"schemaVersion\":\"tinlab.attestation/v1\",\"attestationId\":\"att_cli_valid_001\",\"subjectOrigin\":\"https://merchant.example\",\"suiteVersion\":\"2026.11-v2.1\",\"specVersions\":[\"x402-v2\",\"mcp-2026-07-28\",\"a2a-v1.0\"],\"manifestSha256\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"issuedAt\":\"2026-01-01T00:00:00Z\",\"expiresAt\":\"2099-01-01T00:00:00Z\",\"passedCount\":1,\"failedCount\":0,\"results\":[{\"conformanceId\":\"x402.v2.price-spike-1000x\",\"scenarioId\":\"x402-price-spike-1000x\",\"specVersion\":\"x402-v2\",\"passed\":true,\"detail\":\"Policy refused 1000x spike\"}],\"issuer\":\"https://tinlab.dev\"},\"protectedHeaderB64\":\"eyJhbGciOiJFZERTQSIsImtpZCI6InRpbmxhYi12ZWN0b3Ita2V5LTEiLCJ0eXAiOiJ0aW5sYWItYXR0ZXN0YXRpb24rand0In0\",\"payloadB64\":\"ewogICJzY2hlbWFWZXJzaW9uIjogInRpbmxhYi5hdHRlc3RhdGlvbi92MSIsCiAgImF0dGVzdGF0aW9uSWQiOiAiYXR0X2NsaV92YWxpZF8wMDEiLAogICJzdWJqZWN0T3JpZ2luIjogImh0dHBzOi8vbWVyY2hhbnQuZXhhbXBsZSIsCiAgInN1aXRlVmVyc2lvbiI6ICIyMDI2LjExLXYyLjEiLAogICJzcGVjVmVyc2lvbnMiOiBbCiAgICAieDQwMi12MiIsCiAgICAibWNwLTIwMjYtMDctMjgiLAogICAgImEyYS12MS4wIgogIF0sCiAgIm1hbmlmZXN0U2hhMjU2IjogInNoYTI1NjowMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmIiwKICAiaXNzdWVkQXQiOiAiMjAyNi0wMS0wMVQwMDowMDowMFoiLAogICJleHBpcmVzQXQiOiAiMjA5OS0wMS0wMVQwMDowMDowMFoiLAogICJwYXNzZWRDb3VudCI6IDEsCiAgImZhaWxlZENvdW50IjogMCwKICAicmVzdWx0cyI6IFsKICAgIHsKICAgICAgImNvbmZvcm1hbmNlSWQiOiAieDQwMi52Mi5wcmljZS1zcGlrZS0xMDAweCIsCiAgICAgICJzY2VuYXJpb0lkIjogIng0MDItcHJpY2Utc3Bpa2UtMTAwMHgiLAogICAgICAic3BlY1ZlcnNpb24iOiAieDQwMi12MiIsCiAgICAgICJwYXNzZWQiOiB0cnVlLAogICAgICAiZGV0YWlsIjogIlBvbGljeSByZWZ1c2VkIDEwMDB4IHNwaWtlIgogICAgfQogIF0sCiAgImlzc3VlciI6ICJodHRwczovL3RpbmxhYi5kZXYiCn0\",\"signatureB64\":\"qvlNAwvv5Ryeepp_ozZunamB7E3IoAcSfKkbZRHmZlxc-78z7Bc-F2kKN8x5IX3nCUflSwOjM4_aEshNyCyqBQ\"}"
+    }
+  ]
+}
