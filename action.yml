@@ -1,5 +1,5 @@
 name: "TinLab Chaos & Readiness Gate"
-description: "Run deterministic x402 v2, MCP (2025-03-26 / 2025-11-25 / 2026-07-28), and A2A v1.0 chaos suites, unified protocol checks, and Agent Readiness audits with a SHA-256-verified tinlab binary."
+description: "Run deterministic x402 v2, MCP, and A2A v1.0 chaos suites, protocol checks, and Agent Readiness audits in GitHub CI."
 branding:
   icon: "shield"
   color: "blue"
