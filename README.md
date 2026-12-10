@@ -1,5 +1,12 @@
 # TinLab GitHub Action & Public SDKs (`tinspace/tinlab-action`)
 
+[![GitHub Release](https://img.shields.io/github/v/release/tinspace/tinlab-action?label=Release)](https://github.com/tinspace/tinlab-action/releases/tag/v0.1.0)
+[![npm @tinspace/tinlab-trust-gate](https://img.shields.io/npm/v/%40tinspace%2Ftinlab-trust-gate?label=npm%20%40tinspace%2Ftinlab-trust-gate)](https://www.npmjs.com/package/@tinspace/tinlab-trust-gate)
+[![PyPI tinlab](https://img.shields.io/pypi/v/tinlab?label=PyPI%20tinlab)](https://pypi.org/project/tinlab/)
+[![PyPI tinlab-trust-gate](https://img.shields.io/pypi/v/tinlab-trust-gate?label=PyPI%20tinlab-trust-gate)](https://pypi.org/project/tinlab-trust-gate/)
+[![TinLab 100/100 Agent Ready](https://img.shields.io/badge/TinLab_Readiness-100%2F100_Agent_Ready-22c55e)](https://tinlab.dev/ratings)
+[![Tin Suite Hub](https://img.shields.io/badge/Tin_Suite-tinspace.dev-111827)](https://tinspace.dev)
+
 Official public GitHub repository for the **TinLab GitHub Action** (`tinspace/tinlab-action`), prebuilt static `tinlab` CLI release binaries, and Trust Gate SDKs:
 
 - **GitHub Action (`tinspace/tinlab-action`)**: Run deterministic **x402 v2**, **MCP (`2025-03-26` / `2025-11-25` / `2026-07-28`)**, and **A2A v1.0** chaos suites (`mode: test`), unified protocol checks (`mode: check`), and 0-100 Agent Readiness audits (`mode: ready`) in CI using a **SHA-256-verified** static `tinlab` binary.
@@ -34,7 +41,7 @@ jobs:
 
       - name: Run TinLab chaos suite
         id: tinlab
-        uses: tinspace/tinlab-action@<40-char-commit-sha> # v0.1.0
+        uses: tinspace/tinlab-action@c3c221a6ea046e1a2ca51aa648f6470bd873adc5 # v0.1.0
         with:
           mode: "test"
           suite: ./examples/chaos-suite.yaml
@@ -48,7 +55,7 @@ jobs:
 
 ```yaml
       - name: Gate deployment on Agent Readiness >= 80
-        uses: tinspace/tinlab-action@<40-char-commit-sha> # v0.1.0
+        uses: tinspace/tinlab-action@c3c221a6ea046e1a2ca51aa648f6470bd873adc5 # v0.1.0
         with:
           mode: "ready"
           target: "https://agent.example.com"
@@ -57,7 +64,7 @@ jobs:
           write_step_summary: "true"
 
       - name: Audit local MCP / Readiness fixture
-        uses: tinspace/tinlab-action@<40-char-commit-sha> # v0.1.0
+        uses: tinspace/tinlab-action@c3c221a6ea046e1a2ca51aa648f6470bd873adc5 # v0.1.0
         with:
           mode: "check"
           target: ./examples/readiness-fixture.json
