@@ -2,6 +2,7 @@
 
 # TinLab — 64-Scenario Agent Chaos Sandbox, Trust Gate & Action (`tinspace/tinlab-action`)
 
+[![GitHub Marketplace](https://img.shields.io/badge/GitHub_Marketplace-TinLab_Action-2ea44f?logo=github)](https://github.com/marketplace/actions/tinlab-chaos-readiness-gate)
 [![GitHub Release](https://img.shields.io/github/v/release/tinspace/tinlab-action?label=Rust%20CLI&color=22d3ee)](https://github.com/tinspace/tinlab-action/releases/tag/v0.1.0)
 [![npm @tinspace/tinlab-trust-gate](https://img.shields.io/npm/v/%40tinspace%2Ftinlab-trust-gate?label=npm%20%40tinspace%2Ftinlab-trust-gate&color=22d3ee)](https://www.npmjs.com/package/@tinspace/tinlab-trust-gate)
 [![PyPI tinlab](https://img.shields.io/pypi/v/tinlab?label=PyPI%20tinlab&color=0ea5e9)](https://pypi.org/project/tinlab/)
